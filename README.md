@@ -34,6 +34,16 @@ python -m http.server 8123
 
 > 提示：根目录直接是 `index.html`，所以输出目录填 `/`（根）。如果你的仓库把站点放在子目录，则把输出目录改成对应子目录。
 
+## 部署到 GitHub Pages（已配置）
+
+本项目已通过 GitHub API 启用 GitHub Pages，从 `main` 分支根目录自动发布：
+
+- **站点地址**：https://lshuang.github.io/parenting-workbench/
+- 每次推送到 `main` 即自动重新部署（无需构建）。
+- 应用内资源均使用相对路径，已兼容 GitHub Pages 的子路径 `/parenting-workbench/`。
+
+> 注意：在中国大陆，直接访问 `*.github.io` 可能被网络限制。若无法打开，请使用网络代理，或绑定自定义域名（Custom domain）并接入国内可访问的 CDN。
+
 ## PWA / Service Worker 更新注意事项
 
 `sw.js` 使用 `ppwb-v1` 缓存（`index.html` 等）。**更新内容后请修改 `sw.js` 里的缓存名**（如 `ppwb-v2`），否则已安装 PWA 的访客可能看到旧版本，直到他们清除站点数据。
