@@ -1,0 +1,9 @@
+# OS / temp
+.DS_Store
+Thumbs.db
+*.log
+_*.*
+
+# node / build (this is a pure static site, nothing to build)
+node_modules/
+dist/

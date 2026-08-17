@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#0f766e" />
+<title>父母教育学习工作台</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<style>
+  :root{
+    --teal:#0f766e; --teal-2:#14b8a6; --teal-soft:#e6f7f5;
+    --ink:#1f2933; --muted:#6b7785; --line:#e7edf0;
+    --bg:#f4f7f8; --card:#ffffff; --gold:#c98a2b;
+    --ok:#16a34a; --shadow:0 2px 12px rgba(15,118,110,.08);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg); color:var(--ink); font-size:15px; line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  .app{max-width:480px;margin:0 auto;min-height:100vh;background:var(--bg);
+    display:flex;flex-direction:column;padding-bottom:64px;}
+  header.top{
+    background:linear-gradient(135deg,var(--teal),var(--teal-2));
+    color:#fff;padding:18px 18px 22px;border-radius:0 0 20px 20px;
+  }
+  header.top h1{margin:0;font-size:19px;font-weight:700;letter-spacing:.5px}
+  header.top .sub{font-size:12px;opacity:.85;margin-top:4px}
+  .quote{
+    margin-top:14px;background:rgba(255,255,255,.15);border-radius:12px;
+    padding:10px 12px;font-size:13px;
+  }
+  .quote b{font-weight:700}
+  main{flex:1;padding:16px}
+  .view{display:none;animation:fade .25s ease}
+  .view.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .module{background:var(--card);border-radius:14px;box-shadow:var(--shadow);margin-bottom:14px;overflow:hidden}
+  .module>.head{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer}
+  .module .emoji{font-size:24px}
+  .module .mt{flex:1}
+  .module .mt .t{font-weight:700;font-size:15.5px}
+  .module .mt .s{font-size:12px;color:var(--muted)}
+  .module .bar{height:6px;background:var(--line);border-radius:6px;margin-top:6px;overflow:hidden}
+  .module .bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--teal-2));width:0}
+  .module .chev{color:var(--muted);transition:.25s}
+  .module.open .chev{transform:rotate(180deg)}
+  .lessons{display:none;padding:0 8px 10px}
+  .module.open .lessons{display:block}
+  .lesson{display:flex;align-items:center;gap:10px;padding:12px 10px;border-top:1px solid var(--line)}
+  .lesson .chk{width:22px;height:22px;border-radius:50%;border:2px solid var(--teal-2);
+    flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px}
+  .lesson.done .chk{background:var(--teal-2)}
+  .lesson .lt{flex:1;font-size:14.5px}
+  .lesson.done .lt{color:var(--muted);text-decoration:line-through}
+  .lesson .go{color:var(--teal);font-size:13px}
+
+  .card{background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:18px;margin-bottom:14px}
+  .stat-row{display:flex;gap:10px;margin-bottom:6px}
+  .stat{flex:1;background:var(--teal-soft);border-radius:12px;padding:14px;text-align:center}
+  .stat .n{font-size:26px;font-weight:800;color:var(--teal)}
+  .stat .l{font-size:12px;color:var(--muted);margin-top:2px}
+  .overall{height:12px;background:var(--line);border-radius:8px;overflow:hidden;margin:8px 0 4px}
+  .overall>i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--teal-2));width:0;transition:.4s}
+  .ov-text{font-size:12px;color:var(--muted);text-align:right}
+  .pmod{display:flex;align-items:center;gap:10px;margin:12px 0}
+  .pmod .nm{width:90px;font-size:13px}
+  .pmod .bar{flex:1;height:8px;background:var(--line);border-radius:6px;overflow:hidden}
+  .pmod .bar>i{display:block;height:100%;background:var(--teal-2);width:0}
+  .pmod .pc{width:40px;text-align:right;font-size:12px;color:var(--muted)}
+
+  .today-hero{background:linear-gradient(135deg,var(--teal),var(--teal-2));color:#fff;border-radius:16px;padding:20px;margin-bottom:14px}
+  .today-hero .tag{font-size:12px;opacity:.85}
+  .today-hero .big{font-size:18px;font-weight:700;margin-top:8px;line-height:1.5}
+  .btn{display:block;width:100%;border:none;border-radius:12px;padding:14px;font-size:15px;font-weight:700;
+    background:var(--teal);color:#fff;margin-top:10px;cursor:pointer}
+  .btn.ghost{background:#fff;color:var(--teal);border:2px solid var(--teal)}
+  .btn:active{transform:scale(.99)}
+  .remind{display:flex;align-items:center;gap:10px;margin-top:14px;background:var(--teal-soft);
+    border-radius:12px;padding:12px}
+  .remind label{font-size:13px;flex:1}
+  .remind input[type=time]{border:1px solid var(--line);border-radius:8px;padding:6px;font-size:14px}
+
+  .about p{font-size:14px;color:#334}
+  .about h3{font-size:14px;margin:16px 0 6px;color:var(--teal)}
+  .about .src{font-size:13px;color:var(--muted)}
+  .about .src li{margin:4px 0}
+
+  /* lesson modal */
+  .mask{position:fixed;inset:0;background:rgba(20,30,30,.45);display:none;align-items:flex-end;z-index:30}
+  .mask.show{display:flex}
+  .sheet{background:#fff;width:100%;max-width:480px;margin:0 auto;border-radius:18px 18px 0 0;
+    padding:20px 18px 28px;max-height:86vh;overflow:auto;animation:up .3s ease}
+  @keyframes up{from{transform:translateY(100%)}to{transform:none}}
+  .sheet h2{margin:0 0 4px;font-size:18px}
+  .sheet .who{font-size:12px;color:var(--teal);margin-bottom:12px}
+  .sec{margin:14px 0}
+  .sec .h{font-size:13px;font-weight:700;color:var(--teal);display:flex;align-items:center;gap:6px}
+  .sec .h:before{content:"";width:4px;height:14px;background:var(--teal-2);border-radius:3px;display:inline-block}
+  .sec ul{margin:6px 0 0;padding-left:18px}
+  .sec li{margin:4px 0}
+  .sec p{margin:6px 0 0}
+  .pill{display:inline-block;background:var(--teal-soft);color:var(--teal);font-size:12px;
+    padding:3px 10px;border-radius:20px;margin-bottom:8px}
+  .doneBtn{margin-top:18px}
+
+  /* bottom nav */
+  nav.tab{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;
+    background:#fff;border-top:1px solid var(--line);display:flex;z-index:20}
+  nav.tab button{flex:1;border:none;background:none;padding:8px 0 10px;color:var(--muted);
+    font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+  nav.tab button .ic{font-size:20px}
+  nav.tab button.active{color:var(--teal);font-weight:700}
+  .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);
+    color:#fff;font-size:13px;padding:10px 16px;border-radius:20px;opacity:0;transition:.3s;z-index:40;pointer-events:none}
+  .toast.show{opacity:.95}
+
+  /* 资源卡（理念/作息/书单/蒙氏） */
+  .res{background:var(--card);border-radius:14px;box-shadow:var(--shadow);margin-bottom:14px;overflow:hidden}
+  .res>.head{display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer}
+  .res .emoji{font-size:22px}
+  .res .mt{flex:1}
+  .res .mt .t{font-weight:700;font-size:15px}
+  .res .mt .s{font-size:12px;color:var(--muted)}
+  .res .chev{color:var(--muted);transition:.25s}
+  .res.open .chev{transform:rotate(180deg)}
+  .res .body{display:none;padding:4px 16px 16px;font-size:14px;color:#334}
+  .res.open .body{display:block}
+  .res .body h4{font-size:14px;margin:14px 0 6px;color:var(--teal)}
+  .res .body ul{padding-left:18px;margin:6px 0}
+  .res .body li{margin:4px 0}
+  .res .body p{margin:6px 0}
+  .age-h{background:var(--teal-soft);color:var(--teal);font-weight:700;padding:8px 12px;font-size:13px}
+  .rt{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:10px 0}
+  .rt .note{padding:8px 12px;font-size:12.5px;color:var(--muted)}
+  .rt .row{display:flex;border-top:1px solid var(--line);font-size:13px}
+  .rt .tm{width:62px;flex:none;padding:7px 8px;background:#fafcfc;color:var(--muted);font-weight:600}
+  .rt .ac{flex:1;padding:7px 10px}
+  .bk{border-top:1px solid var(--line);padding:10px 0}
+  .bk .bt{font-weight:700;font-size:14px}
+  .bk .ba{font-size:12px;color:var(--muted)}
+  .bk .bw{font-size:13px;margin-top:3px;color:#334}
+  .mk{display:flex;align-items:flex-start;gap:10px;padding:9px 10px;border-top:1px solid var(--line);font-size:13.5px}
+  .mk .cb{width:20px;height:20px;border-radius:6px;border:2px solid var(--teal-2);flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;margin-top:1px}
+  .mk.done .cb{background:var(--teal-2)}
+  .mk.done .mk-t{color:var(--muted);text-decoration:line-through}
+
+  /* 问答库 */
+  .qsearch{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px;margin-bottom:6px;box-sizing:border-box}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:4px}
+  .chip{flex:none;border:1px solid var(--line);border-radius:20px;padding:6px 12px;font-size:12.5px;color:var(--muted);background:#fff;white-space:nowrap}
+  .chip.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+  .qa{background:var(--card);border-radius:14px;box-shadow:var(--shadow);margin-bottom:12px;overflow:hidden}
+  .qa .q{padding:13px 15px;font-weight:600;font-size:14.5px;display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+  .qa .q .ag{font-size:11px;background:var(--teal-soft);color:var(--teal);border-radius:10px;padding:2px 8px;flex:none;margin-top:2px;white-space:nowrap}
+  .qa .a{display:none;padding:0 15px 14px;font-size:13.5px;color:#334;border-top:1px solid var(--line)}
+  .qa.open .a{display:block}
+  .qa .a .cat{display:inline-block;font-size:11px;color:var(--muted);margin-bottom:6px}
+  .empty{text-align:center;color:var(--muted);font-size:13px;padding:30px 0}
+
+  /* 学堂（6-12 儿童学习内容） */
+  .subnav{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px}
+  .subnav button{flex:none;border:none;background:#fff;border:1px solid var(--line);border-radius:20px;padding:8px 14px;font-size:13px;color:var(--muted);cursor:pointer}
+  .subnav button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+  .citem{background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:14px 16px;margin-bottom:12px;cursor:pointer;position:relative}
+  .citem .ct{font-weight:700;font-size:15px;padding-right:30px}
+  .citem .cm{font-size:12px;color:var(--muted);margin-top:3px}
+  .citem .meta{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .tag2{background:var(--teal-soft);color:var(--teal);font-size:11px;border-radius:10px;padding:2px 8px}
+  .citem .go{position:absolute;right:16px;top:14px;color:var(--teal);font-size:13px}
+  .citem.done .ct{color:var(--muted)}
+  .citem.done .ct:before{content:"✓ ";color:var(--teal-2)}
+  .reader-text{background:#fafcfc;border-radius:10px;padding:12px;font-size:14px;line-height:1.9;white-space:pre-wrap;margin:8px 0;max-height:280px;overflow:auto}
+  .qrow{padding:12px 0;border-top:1px solid var(--line)}
+  .qrow .qq{font-weight:600;font-size:14px;margin-bottom:8px}
+  .opt{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:6px 0;font-size:14px;background:#fff;cursor:pointer}
+  .opt.correct{background:#e7f6ec;border-color:var(--ok);color:#0a6b30;font-weight:600}
+  .opt.wrong{background:#fdecec;border-color:#e25555;color:#b3261e}
+  .opt:disabled{cursor:default}
+  .opt .fb{font-size:12px;color:var(--muted);margin-top:6px;display:block}
+  .sci{background:var(--card);border-radius:14px;box-shadow:var(--shadow);margin-bottom:12px;overflow:hidden}
+  .sci>.head{display:flex;gap:10px;padding:14px 16px;cursor:pointer}
+  .sci .emoji{font-size:22px}
+  .sci .mt{flex:1}
+  .sci .mt .t{font-weight:700;font-size:15px}
+  .sci .mt .s{font-size:12px;color:var(--muted)}
+  .sci .chev{color:var(--muted);transition:.25s}
+  .sci.open .chev{transform:rotate(180deg)}
+  .sci .body{display:none;padding:4px 16px 16px;font-size:14px;color:#334}
+  .sci.open .body{display:block}
+  .sci .body ul{padding-left:18px;margin:6px 0}
+  .sci .body li{margin:4px 0}
+  .games{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .gamecard{background:linear-gradient(135deg,var(--teal),var(--teal-2));color:#fff;border-radius:16px;padding:18px 12px;text-align:center;cursor:pointer;box-shadow:var(--shadow)}
+  .gamecard .ge{font-size:32px}
+  .gamecard .gt{font-weight:700;margin-top:8px;font-size:15px}
+  .gamecard .gd{font-size:11.5px;opacity:.92;margin-top:4px}
+  .backbtn{display:inline-block;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;font-size:13px;color:var(--teal);cursor:pointer;margin-bottom:10px}
+  .gamearea{background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:16px;margin-bottom:12px}
+  .gamearea h3{margin:0 0 10px;font-size:16px}
+  .memboard{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .memcell{aspect-ratio:1;border-radius:10px;background:var(--teal-soft);display:flex;align-items:center;justify-content:center;font-size:26px;cursor:pointer;user-select:none;transition:.15s}
+  .memcell.up{background:#fff;border:2px solid var(--teal-2)}
+  .memcell.done{visibility:hidden}
+  .timernum{font-size:26px;font-weight:800;color:var(--teal);text-align:center;margin:6px 0}
+  .quiz-opt{padding:12px 14px;border:1px solid var(--line);border-radius:10px;margin:8px 0;cursor:pointer;font-size:14px;background:#fff}
+  .quiz-opt.sel{background:var(--teal-soft);border-color:var(--teal-2)}
+  .score-box{text-align:center;padding:18px 10px}
+  .score-box .big{font-size:46px;font-weight:800;color:var(--teal);line-height:1.1}
+  .classhome-stat{display:flex;gap:10px;margin-bottom:14px}
+  .classhome-stat .stat{flex:1}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <h1>父母教育学习工作台</h1>
+    <div class="sub">家庭教育教练团 · 碎片化科学育儿</div>
+    <div class="quote">📌 今日一句：<b id="qTop">—</b></div>
+  </header>
+
+  <main>
+    <!-- 课程 -->
+    <section class="view active" id="v-course">
+      <div id="modules"></div>
+    </section>
+
+    <!-- 学堂（6-12 岁儿童学习内容） -->
+    <section class="view" id="v-class">
+      <div class="classhome-stat">
+        <div class="stat"><div class="n" id="clRead">0</div><div class="l">已读故事</div></div>
+        <div class="stat"><div class="n" id="clEx">0</div><div class="l">已掌握练习</div></div>
+        <div class="stat"><div class="n" id="clBest">0</div><div class="l">测评最佳</div></div>
+      </div>
+      <div class="subnav" id="classSub"></div>
+      <div id="classContent"></div>
+    </section>
+
+    <!-- 进度 -->
+    <section class="view" id="v-progress">
+      <div class="card">
+        <div class="stat-row">
+          <div class="stat"><div class="n" id="sDone">0</div><div class="l">已完成课时</div></div>
+          <div class="stat"><div class="n" id="sStreak">0</div><div class="l">连续打卡(天)</div></div>
+          <div class="stat"><div class="n" id="sTotal">0</div><div class="l">总课时</div></div>
+        </div>
+        <div class="overall"><i id="ovBar"></i></div>
+        <div class="ov-text" id="ovText">0%</div>
+      </div>
+      <div class="card" id="pmods"></div>
+    </section>
+
+    <!-- 今日 -->
+    <section class="view" id="v-today">
+      <div class="today-hero">
+        <div class="tag">📅 <span id="todayDate">—</span> · 今日一句</div>
+        <div class="big" id="qBig">—</div>
+      </div>
+      <button class="btn" id="checkinBtn">✅ 今日打卡</button>
+      <div class="remind">
+        <label>🔔 每日推送<br><span style="font-size:11px;opacity:.7" id="remindState">未开启</span></label>
+        <input type="time" id="remindTime" value="20:00" />
+        <button class="btn ghost" id="notifyBtn" style="width:auto;margin:0;padding:10px 14px">开启</button>
+      </div>
+      <div class="card" style="margin-top:14px;font-size:13px;color:var(--muted)">
+        开启通知后，每天在设定时间收到一句育儿提醒（需保持浏览器/应用运行；将本页“添加到主屏幕”体验更佳）。
+      </div>
+    </section>
+
+    <!-- 关于 -->
+    <section class="view about" id="v-about">
+      <div class="card">
+        <p>「家庭教育教练团」是一个多角色协作的 AI 育儿专家，融合
+        <b>美国儿科学会（AAP）指南</b>、<b>正面管教体系</b>与《何以为父》《何以为母》的亲子角色经验，
+        为你提供科学、亲切且可操作的育儿指导。</p>
+        <h3>团队成员</h3>
+        <ul>
+          <li>🧭 家庭教育主理人 — 需求分诊与整合建议</li>
+          <li>👶 儿童发展顾问 — 分龄教育（婴幼儿/学龄前/学龄期/青春期）</li>
+          <li>🧔 父亲教练 — 父职参与与父子关系</li>
+          <li>🤱 母亲教练 — 母职角色与自我照顾</li>
+          <li>🌱 正面管教导师 — 习惯培养与亲子沟通</li>
+        </ul>
+        <h3>六大课程模块</h3>
+        <ul>
+          <li>M1 分龄教育（总览）</li>
+          <li>M2 父母角色与协作 · M3 行为习惯培养</li>
+          <li>M4 情绪管理与亲子沟通</li>
+          <li>M5 0-6岁全面发展·婴幼儿篇(0-3) · M6 学龄前篇(3-6)</li>
+        </ul>
+        <p style="margin-top:10px;font-size:13px;color:var(--muted)">M5/M6 为 0-6 岁详实发展指引：按年龄段列出运动、语言、认知、社交情感、自理等发展里程碑，并配真实案例，供父母对照学习。</p>
+        <p style="margin-top:8px;font-size:13px;color:var(--muted)">另有 <b>资源</b>、<b>问答</b> 与 <b>学堂</b> 三个标签页：资源含总体理念、小孩快乐成长、家长情绪管理、正面管教、分龄一日作息表、分龄绘本书单、蒙氏教育清单（可勾选）；问答是可检索的案例库（按年龄/主题筛选，关键词搜索）；<b>学堂</b>是为 6-12 岁孩子准备的学习内容，含阅读（分级故事+理解问）、练习（语数英综合）、科普（太空/海洋/恐龙/人体/天气/植物/昆虫/环保）、游戏（记忆翻牌/口算/猜谜/知识闯关）、评估（1-6 年级配套测评）。</p>
+        <h3>权威依据</h3>
+        <ul class="src">
+          <li>American Academy of Pediatrics (AAP) 育儿指南</li>
+          <li>Positive Discipline（正面管教）体系</li>
+          <li>《何以为父》《何以为母》亲子角色经验</li>
+        </ul>
+        <p style="margin-top:14px;font-size:12px;color:var(--muted)">本工作台内容供学习参考，不替代专业医疗或心理诊断。</p>
+      </div>
+    </section>
+
+    <!-- 资源 -->
+    <section class="view" id="v-resource">
+      <div id="resources"></div>
+    </section>
+
+    <!-- 问答库 -->
+    <section class="view" id="v-qa">
+      <input class="qsearch" id="qaSearch" placeholder="搜索：发脾气、如厕、入园、抢玩具…" />
+      <div class="chips" id="qaChips"></div>
+      <div id="qaList"></div>
+    </section>
+  </main>
+
+  <nav class="tab">
+    <button class="active" data-v="course"><span class="ic">📚</span>课程</button>
+    <button data-v="class"><span class="ic">📘</span>学堂</button>
+    <button data-v="resource"><span class="ic">📖</span>资源</button>
+    <button data-v="qa"><span class="ic">💡</span>问答</button>
+    <button data-v="progress"><span class="ic">📈</span>进度</button>
+    <button data-v="today"><span class="ic">☀️</span>今日</button>
+    <button data-v="about"><span class="ic">ℹ️</span>关于</button>
+  </nav>
+</div>
+
+<div class="mask" id="mask">
+  <div class="sheet" id="sheet"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- 课程数据（与专家知识体系一致） ---------- */
+const MODULES = [
+  {id:'M1', t:'分龄教育', s:'按年龄读懂孩子', emoji:'👶', agent:'儿童发展顾问', lessons:[
+    {id:'M1-1', title:'婴幼儿（0-3岁）：安全感是一切的起点',
+      point:'及时回应建立安全依恋，比“训练独立”更重要。',
+      why:'AAP 强调 0-3 岁是依恋与大脑发育关键期，安全基地影响终身安全感。',
+      how:['哭闹先接住再判断需求','多面对面说话、唱歌、模仿表情','提供安全可探索环境，陪伴探索'],
+      practice:'今天给孩子 10 分钟“只陪伴不看手机”的面对面互动。',
+      myth:'刻意不抱、训练性哭泣（cry-it-out）不利于依恋。'},
+    {id:'M1-2', title:'学龄前（3-6岁）：规则与自我控制的萌芽',
+      point:'用游戏和有限选择教规则，而非吼叫。',
+      why:'3-6 岁自我控制萌芽，在游戏中学习最自然。',
+      how:['提前预告过渡（“再玩 5 分钟我们收玩具”）','“你是想先收玩具还是先刷牙？”','给情绪命名'],
+      practice:'今天用一次“有限选择”代替命令。',
+      myth:'把探索性“调皮”当“不听话”。'},
+    {id:'M1-3', title:'学龄期（6-12岁）：胜任感与责任感',
+      point:'让孩子在真实任务中获得“我能行”。',
+      why:'6-12 岁是胜任感与同伴关系关键期。',
+      how:['家庭责任分工（倒垃圾、整理）','陪作业不代做，问“你打算怎么解”','失败一起复盘'],
+      practice:'今天交给孩子一项固定家务并感谢。',
+      myth:'只盯分数，忽略努力与策略。'},
+    {id:'M1-4', title:'青春期（12+岁）：做顾问，不做老板',
+      point:'做顾问，不做老板。',
+      why:'12+ 岁追求独立与身份认同，高压触发逆反。',
+      how:['并肩谈话（散步/开车时）','多听少评判','把决定权逐步交还'],
+      practice:'今天就一件小事，先问孩子“你怎么想”再表态。',
+      myth:'高压管控或完全放任。'},
+  ]},
+  {id:'M2', t:'父母角色与协作', s:'父职 · 母职 · 分工', emoji:'🤝', agent:'父亲教练 / 母亲教练', lessons:[
+    {id:'M2-1', title:'父职参与：父亲不是“帮忙”',
+      point:'父亲的高质量参与显著提升孩子情绪与社会能力。',
+      why:'《何以为父》：父亲是儿童发展的必需角色，非“帮忙”。',
+      how:['每天 10 分钟专属父子时间','父亲主导一次周末活动','用行动示范情绪表达'],
+      practice:'今天发起一次“父子/父女专属 10 分钟”。',
+      myth:'把育儿当“妈妈的领域”，只负责赚钱。'},
+    {id:'M2-2', title:'母职与自我照顾：先照顾好自己',
+      point:'母亲耗竭会传导给孩子，自我照顾不是自私。',
+      why:'《何以为母》：被照顾好的母亲才能照顾好孩子。',
+      how:['每天留 20 分钟“只属于我”','识别枯竭信号','向外具体求助'],
+      practice:'今天给自己 20 分钟不被打扰的时间。',
+      myth:'硬撑“为母则刚”、内疚于休息。'},
+    {id:'M2-3', title:'分工协作：从指责到补位',
+      point:'明确分工 + 互相支持，减少“丧偶式育儿”。',
+      why:'父母协作提升养育质量与婚姻满意度。',
+      how:['列出家庭任务清单按擅长分配','支持而非评判对方','定期家庭会议对齐'],
+      practice:'今天和伴侣花 5 分钟对齐一件育儿分工。',
+      myth:'一方全包、一方缺席；用“你从不…”互相攻击。'},
+  ]},
+  {id:'M3', t:'行为习惯培养', s:'和善而坚定', emoji:'🌱', agent:'正面管教导师', lessons:[
+    {id:'M3-1', title:'和善而坚定：替代惩罚与溺爱',
+      point:'尊重孩子也尊重自己，不骄不纵。',
+      why:'正面管教核心：连接与界限并存。',
+      how:['陈述规则+共情情绪','后果自然相关且尊重','先连接再纠正'],
+      practice:'今天对孩子一次“共情+设限”（“知道你不想停，但时间到了”）。',
+      myth:'情绪性吼叫；或为避冲突无底线妥协。'},
+    {id:'M3-2', title:'正面管教工具箱',
+      point:'一组可替换的“和善而坚定”工具。',
+      why:'单一方法易失效，工具箱提供灵活选择。',
+      how:['有限选择','启发式提问','积极暂停','鼓励式语言','家庭会议','矫正错误3R（承认·和好·解决）'],
+      practice:'今天试用“启发式提问”代替说教（“你觉得怎么会这样？”）。',
+      myth:'以为正面管教=无要求、无后果。'},
+    {id:'M3-3', title:'习惯微目标法',
+      point:'小步+一致+即时反馈，21 天养成微习惯。',
+      why:'习惯靠重复而非意志。',
+      how:['选 1 个最小行为','贴视觉提醒','完成即鼓励（优先非物质奖励）'],
+      practice:'今天选定一个微习惯并贴出提醒。',
+      myth:'一次定太大目标，失败即放弃。'},
+  ]},
+  {id:'M4', t:'情绪管理与沟通', s:'先连接再纠正', emoji:'💬', agent:'正面管教导师', lessons:[
+    {id:'M4-1', title:'情绪教练四步',
+      point:'命名 → 接纳 → 设限 → 解决。',
+      why:'情绪教练帮助孩子认识并调节情绪。',
+      how:['命名情绪','接纳（可以生气）','设限（不能打人）','共同解决'],
+      practice:'今天用四步法接住孩子一次情绪。',
+      myth:'否定情绪（“这有什么好哭的”）。'},
+    {id:'M4-2', title:'先连接再纠正',
+      point:'孩子感觉被理解，才听得进道理。',
+      why:'连接先于教导，大脑才进入可接收状态。',
+      how:['先共情一句','蹲下平视','用“我信息”表达感受'],
+      practice:'今天批评前先说一句共情。',
+      myth:'一上来就讲道理、贴标签。'},
+    {id:'M4-3', title:'家长先冷静',
+      point:'家长的积极暂停，是冲突降级关键。',
+      why:'家长情绪升温时说的多是后悔的话。',
+      how:['觉察升温信号（嗓门变大/心跳快）','说“我去冷静一下”','回来再谈'],
+      practice:'今天识别一次自己的升温信号并按下暂停。',
+      myth:'边生气边教育孩子。'},
+  ]},
+  {id:'M5', t:'0-6岁全面发展 · 婴幼儿篇(0-3)', s:'依恋·感官·动作·语言', emoji:'🍼', agent:'儿童发展顾问 / 父职母职教练', lessons:[
+    {id:'M5-1', title:'0-1岁：安全依恋与感官动作发展',
+      point:'出生第一年，回应性照护比任何早教课都重要——安全依恋是大脑发育的底座。',
+      milestones:{
+        '大运动':['1-2月 俯卧抬头','4月左右 翻身','6月 独坐','8-9月 爬行','12月 扶物站立'],
+        '精细动作':['3月 双手胸前玩弄','6月 伸手抓握','9月 拇食指捏取小物'],
+        '语言沟通':['2月 发出咕咕声、对人脸微笑','6月 咿呀学语','9月 理解“不”','12月 有意识地叫爸妈、说1-2个词'],
+        '认知':['6月 认生、寻找掉落玩具（物体恒存萌芽）','12月 模仿简单动作'],
+        '社交情感':['2月 社会性微笑','8-10月 分离焦虑出现','与主要照料者形成依恋'],
+        '生活自理':['按需喂养，6月左右逐步添加辅食']
+      },
+      why:'美国儿科学会（AAP）指出 0-1 岁是大脑突触爆发期，被安全回应的环境促进依恋与情绪调节脑区发育；长期哭而不应会升高皮质醇等压力激素，损害安全感与压力调节系统。',
+      how:['及时回应哭闹：先抱起接住，再判断饿/困/不舒服，不做“训练性哭泣”','每天多次面对面互动：模仿宝宝表情、慢速“妈妈语”对话、轻柔唱歌','提供安全探索空间：地垫加可啃咬玩具，让他自由翻身爬行','感官刺激有度：摇铃、黑白卡、不同质地触感，避免过度声光轰炸','亲子阅读从出生开始：指认图画、读简短韵律儿歌'],
+      cases:[
+        {q:'宝宝一放床上就哭，长辈说“别老抱，惯坏了”。怎么办？', a:'0-1岁多抱不会惯坏。回应性抱抱建立安全依恋，反而让宝宝更有底气去探索。可练习“放下前先在怀里拍背安抚到半睡”，但哭闹时必须接住。', r:'研究一致显示，高回应照护的宝宝 1 岁后更独立、哭闹更少。'},
+        {q:'8个月突然特别黏人、陌生人一抱就哭，正常吗？', a:'这正是认生与依恋形成的标志，说明亲子联结健康。请别人慢一点靠近，由你先抱着过渡。', r:'认生高峰通常在 8-10 月，是正常发展阶段，不必焦虑。'}
+      ],
+      practice:'今天选一个固定时段（如洗澡后），放下手机，只做 10 分钟面对面“对话加模仿表情”互动。',
+      myth:'“哭声免疫训练”能让宝宝更独立——错。长期不被回应的哭泣会升高压力激素，损害依恋与安全基地。'},
+    {id:'M5-2', title:'1-2岁：学步、语言萌芽与探索欲',
+      point:'蹒跚学步期是行动上的自由、语言上的受限，挫败感大多由此而来，理解比管教更重要。',
+      milestones:{
+        '大运动':['12-14月 独立行走','18月 跑、扶栏上楼梯','喜欢推拉玩具'],
+        '精细动作':['搭 2-3 块积木','翻厚纸板书','自发涂鸦'],
+        '语言沟通':['12-18月 说 10 个以上词','24月 说 2 词短语、词汇约 50 个','能听懂简单指令'],
+        '认知':['功能游戏（打电话、喂娃娃）','假装行为萌芽','喜欢把东西放进取出'],
+        '社交情感':['自我意识萌芽（知道“我”）','平行游戏（各玩各的）','易因受挫发脾气'],
+        '生活自理':['用勺尝试吃饭','脱袜子','配合穿衣']
+      },
+      why:'此阶段动作飞跃但语言滞后，孩子想表达却说不出，发脾气多源于“表达失败”。提供可预测的环境和简单语言示范，能显著降低冲突。',
+      how:['把家中危险物收好，给他“可以随便探索”的安全角落','用简单短句加手势命名物品和动作：“球，滚～”','接纳发脾气：先共情“你很生气”，再转移或抱抱','有限选择练自主：“要苹果还是香蕉？”','每天共读绘本，指图认物'],
+      cases:[
+        {q:'1岁半宝宝一不顺心就躺地打滚，是不是惯的？', a:'这更像“表达失败”而非任性。他词汇有限，急了只会用身体抗议。蹲下平视，帮他说出来：“你想要那个杯子，对吗？”命名情绪再给选择。', r:'当孩子发现“说出来能被听懂”，躺地行为会明显减少。'},
+        {q:'要不要逼孩子叫人？', a:'不要。强迫只会让他更抗拒。用游戏和示范自然带动：“跟阿姨挥挥手～拜拜”，不叫也没关系，不贴“胆小”标签。', r:'在放松氛围中，多数孩子会在 2 岁前主动叫人。'}
+      ],
+      practice:'今天用“物品加动作”的短句，给宝宝做 5 次语言示范（如“门，开～”“狗狗，汪汪”）。',
+      myth:'学步期发脾气就是脾气坏、要立规矩——错。多数源于语言滞后与失控感，先共情再引导。'},
+    {id:'M5-3', title:'2-3岁：自我意识、秩序感与温柔立界限',
+      point:'所谓“可怕的两岁”其实是自我觉醒，用给选择加守界限替代权力争夺。',
+      milestones:{
+        '大运动':['独脚站片刻','蹬三轮车','灵活跑跳上下台阶'],
+        '精细动作':['搭 6-8 块积木','一页页翻书','串大珠子'],
+        '语言沟通':['3岁 能说短句、多数内容可被陌生人理解','会问“为什么”'],
+        '认知':['认识几种颜色形状','数到 3','假装游戏更复杂（过家家）'],
+        '社交情感':['强烈物权意识（“我的！”）','平行到联合游戏','开始知道轮流'],
+        '生活自理':['如厕训练开始','自己洗手、脱衣']
+      },
+      why:'2-3 岁自我概念爆发，孩子通过说“不”确认自己是独立的。硬碰硬会演变成权力战；给有限选择既尊重自主，又守住底线。',
+      how:['把命令换成二选一：“先刷牙还是先收玩具？”','为秩序敏感提供稳定流程（固定睡前程序）','明确底线不动摇：安全与伤人相关的事直接制止并共情','用游戏化解对抗：“我们比赛谁先穿好袜子！”','允许安全范围内的“自己来”，哪怕慢'],
+      cases:[
+        {q:'3岁女儿非要自己穿鞋却总穿反，急得大哭，要替她穿吗？', a:'先共情“你想自己穿，穿不好很着急”，再给支持：“我们先把鞋放对，你试着穿进去好吗？”保留她的掌控感，只在必要时轻扶。', r:'被允许的“自己来”累积出真正的自理能力，也减少对抗。'},
+        {q:'在超市非要买糖，不买就闹，怎么办？', a:'出门前先约定：“今天不买糖。”现场蹲下共情“你很想吃糖”，但温柔坚持“我们的约定是不买”，带离现场转移注意，不妥协也不羞辱。', r:'几次一致坚持后，孩子对规则有了预期，闹的频率下降。'}
+      ],
+      practice:'今天选一件日常小事，用二选一代替命令，观察孩子的配合度变化。',
+      myth:'孩子说“不”就是挑战权威——错。这是自我觉醒的健康表现，重点是把对抗变成合作。'},
+    {id:'M5-4', title:'亲子阅读从 0 岁开始（案例实操）',
+      point:'每天 15 分钟共读，是性价比最高的脑力与情感投资，越早开始收益越大。',
+      why:'AAP 建议从出生即每天共读。共读促进语言区发育、扩大词汇、建立亲子联结，并培养把书当朋友的早期习惯。',
+      how:['0-6月 看高对比黑白卡、听韵律儿歌','6-12月 指认书中实物，用夸张语气','1-2岁 让娃翻页、模仿动物叫','2-3岁 提问“小狗在哪？”“接下来呢？”','固定“睡前一本书”仪式，培养期待'],
+      cases:[
+        {q:'6个月宝宝根本坐不住，书也撕，读有意义吗？', a:'有意义。这个阶段是输入期，他听你的声音、看你的表情就在积累。选布书、洗澡书，让他啃咬翻弄都没关系，重点是愉悦的互动。', r:'早期愉悦的共读体验，是日后主动阅读的种子。'},
+        {q:'2岁总让重复讲同一本，烦不烦？', a:'不烦，这正是正常且有益的。重复建立预测感和安全感，也帮他内化语言。由他主导“再讲一遍”。', r:'能熟练背出熟悉绘本的孩子，语言与记忆发展更快。'}
+      ],
+      practice:'今天开始“睡前一本书”仪式，哪怕只讲 3 分钟，连续坚持 7 天。',
+      myth:'“孩子还不会说话，读了也听不懂”——错。听力和情感联结从出生就在建立，共读收益远超听懂多少词。'},
+    {id:'M5-5', title:'如厕训练与自理能力启蒙（案例）',
+      point:'如厕训练看信号而非看年龄，准备好了再开始，顺其自然不强迫。',
+      why:'大多数孩子在 2-3 岁具备生理与心理准备。过早强迫易引发抵触，反而拖延；顺应准备信号成功率更高、亲子关系更稳。',
+      how:['观察信号：能表达便意、尿布常干 2 小时以上、对马桶好奇','引入小马桶，让她先坐着玩、练习脱裤','固定时段邀请（如睡醒后），不催促','成功即具体鼓励：“你自己坐小马桶，真棒！”','意外不责骂，平静清理即可'],
+      cases:[
+        {q:'2岁半还完全不会，老人说“再不训练就晚了”，要逼吗？', a:'不晚，2岁半仍在正常范围。先观察准备信号是否出现，没出现就再等等。用绘本和榜样（如哥哥）自然引导，比强制更有效。', r:'在准备好时训练，通常几周就能见效；强行训练常拖数月。'},
+        {q:'训练到一半又尿裤子，是退步吗？', a:'很常见，不算退步。生病、换环境、二胎出生都会让能力暂时回退。保持耐心，回到鼓励为主，别嘲讽。', r:'稳定的接纳让孩子更快重新掌握。'}
+      ],
+      practice:'今天观察并记录孩子一天中尿布干爽的时段，作为训练时机的参考。',
+      myth:'“男孩子晚一点正常，女孩子要早训练”——错。个体差异远大于性别差异，看准备信号而非刻板印象。'},
+    {id:'M5-6', title:'屏幕时间与电子产品的科学使用（案例）',
+      point:'0-3 岁以真人互动为主，屏幕越少越好，且必须有陪伴地看。',
+      why:'AAP 建议 18 月前除视频通话外尽量不看屏幕；18-24 月如看需成人陪同讲解；2-5 岁每天不超过 1 小时、内容高质量。真人互动对大脑发育不可替代。',
+      how:['18月前：仅视频通话，其余尽量零屏幕','陪看不放养：边看边解说、联系实际','选慢节奏、真实、无广告的内容','用餐与睡前 1 小时无屏幕','父母以身作则，减少自己刷手机'],
+      cases:[
+        {q:'1岁多宝宝一看儿歌视频就安静，能当哄娃神器吗？', a:'偶尔应急可以，但不能常态化。被动看视频无法替代对话与互动，长期用屏幕止哭会挤占发展关键期的真人互动。', r:'真人面对面的咿呀对话，对语言发育的价值是视频的若干倍。'},
+        {q:'2岁每天看 2 小时动画，要不要砍？', a:'要逐步减。先设清晰规则（如每天 1 段、看完即关），用共读、户外、游戏填补空出的时间，陪他一起过渡到关屏。', r:'规律、有陪伴的屏幕时间，对孩子影响远小于无节制放养式刷。'}
+      ],
+      practice:'今天记录全家屏幕使用情况，找出一个可用亲子游戏替代的刷手机时段。',
+      myth:'“早教类 App 就能开发智力”——错。0-3 岁真正的大脑养料是回应性的人、真实物品与互动，而非屏幕。'}
+  ]},
+  {id:'M6', t:'0-6岁全面发展 · 学龄前篇(3-6)', s:'社交·情绪·习惯·衔接', emoji:'🎨', agent:'儿童发展顾问 / 正面管教导师', lessons:[
+    {id:'M6-1', title:'3-4岁：社交萌芽与情绪命名',
+      point:'3岁起从各玩各的走向一起玩，教会命名情绪比压制情绪更管用。',
+      milestones:{
+        '大运动':['单脚跳','骑三轮车','自如攀爬跑停'],
+        '精细动作':['画封闭圆','用安全剪刀','穿大珠'],
+        '语言沟通':['能讲简单小故事','理解“为什么”','词汇快速膨胀'],
+        '认知':['数到 10','命名基本颜色形状','分类配对'],
+        '社交情感':['联合游戏、开始轮流','有朋友概念','害怕黑暗或分开'],
+        '生活自理':['自己吃饭、部分穿衣','如厕基本自理']
+      },
+      why:'3-4 岁情绪强度高但调节力弱，说不出情绪容易变成行为问题。帮孩子给情绪贴标签，等于给他一套内在调节工具。',
+      how:['情绪命名：“你看起来很生气/难过/害怕”','读情绪绘本，指认角色表情','设简单班级或家庭规则，用正面语言“我们轻轻走”','鼓励轮流：“你先，然后轮到他”','接纳害怕，不嘲“胆子小”'],
+      cases:[
+        {q:'4岁在幼儿园被抢玩具就只会哭，要不要教他打回去？', a:'不必。先共情“玩具被拿走你很委屈”，再教表达与解决：“你可以说‘这是我先拿的，还给我’，或找老师帮忙”。训练表达比以暴制暴更可持续。', r:'能清晰表达边界的孩子，长期更被同伴接纳，也更少成为受欺对象。'},
+        {q:'孩子整天说“我怕”，要怎么回应？', a:'先接纳怕是正常的，不否定也不夸张。具体做法：说出怕什么、用陪伴降低威胁感（留小灯、陪睡过渡）、逐步脱敏，而不是说“这有什么好怕的”。', r:'被认真对待的恐惧会慢慢消退，被否定的恐惧反而固化。'}
+      ],
+      practice:'今天当孩子出现情绪时，先说一句“你看起来有点___”，把情绪命名出来。',
+      myth:'“男孩子不许哭”——错。哭是正常情绪出口，压抑情绪表达会转为攻击或躯体化。'},
+    {id:'M6-2', title:'4-5岁：好奇心爆发与假装游戏',
+      point:'十万个为什么和过家家，是 4-5 岁最宝贵的学习方式，别匆匆给出答案。',
+      milestones:{
+        '大运动':['单脚站更久、学跳绳前奏','抛接球','走平衡木'],
+        '精细动作':['画有人物（头身）','描写自己名字','用筷子'],
+        '语言沟通':['讲完整小故事','喜欢押韵与玩笑','能讲清发生过的事'],
+        '认知':['数到 20','初步时间概念（早晚）','认得一些字母'],
+        '社交情感':['合作游戏、玩规则游戏','出现共情（“他不开心”）','在意规则公平'],
+        '生活自理':['基本自理','帮忙摆碗筷等小家务']
+      },
+      why:'假装游戏锻炼观点采择、自控与语言；提问是认知飞跃的信号。耐心接住为什么，是在保护学习内驱力。',
+      how:['用“你觉得呢？”把问题抛回，培养思考','加入他的过家家，扮演配角','提供开放式材料：积木、沙子、纸笔，少给定型玩具','肯定努力与创意，而非只夸结果','一起找答案（查书/观察），示范学习怎么做'],
+      cases:[
+        {q:'孩子一天问一百个为什么，我答不上来很烦。', a:'这是认知飞跃的黄金信号！不必每次都给标准答案。试试：“这个问题真棒，你觉得可能为什么？”把问题变成共同探索，你也得到休息。', r:'被鼓励提问的孩子，更容易长成主动学习者。'},
+        {q:'4岁还沉迷假装做饭这类游戏，是不是该多学点正经的？', a:'过家家就是正经学习——它练语言、社交、计划与自控。不必急着提前学科知识，游戏本身就是这个年龄的核心课程。', r:'丰富的假装游戏，与日后更强的执行功能显著相关。'}
+      ],
+      practice:'今天加入孩子的一次假装游戏，当 3 分钟配角，看他如何组织情节。',
+      myth:'“玩就是玩，学才是学”——错。对 4-5 岁孩子，游戏就是最高效的学习方式。'},
+    {id:'M6-3', title:'5-6岁：自控力与前学业准备（幼小衔接）',
+      point:'幼小衔接重在习惯与心理，不是提前刷题；前学业能力比识字量更重要。',
+      milestones:{
+        '大运动':['跳绳','轮滑或骑车','动作协调灵活'],
+        '精细动作':['握笔书写','折纸剪贴','系鞋带'],
+        '语言沟通':['复杂句、表达清晰有条理','能复述故事'],
+        '认知':['前阅读前书写兴趣','数量守恒萌芽','理解因果顺序'],
+        '社交情感':['亲密友谊、小团体','遵守复杂规则','能等轮到自己'],
+        '生活自理':['基本独立','整理书包文具']
+      },
+      why:'小学更看重专注、听从指令、自我管理与同伴合作。提前大量写算易扼杀兴趣，而自控与任务意识才是长期学业的根。',
+      how:['培养任务意识：每天一个小任务（收拾书包、记作业）','练“等一等”：轮流、桌游锻炼延迟满足','前书写：画、描、控笔游戏，不强迫抄写','前阅读：指读绘本、在生活情境认常见字','规律作息与责任意识，比识字量更关键'],
+      cases:[
+        {q:'周围孩子都在提前学拼音算数，不学怕跟不上，怎么办？', a:'可在生活中自然渗透（超市认价格、数豆子），但不必抢跑式刷题。重点投资在“能坐住、听得懂指令、会整理、敢提问”这些底层能力，它们决定长期表现。', r:'大量研究显示，提前学科的优势多在 1-2 年内消失，而自控与学习习惯的影响更持久。'},
+        {q:'坐不住、写两行就走，要不要罚抄？', a:'不要。先用短时高频：计时 10 分钟专注即鼓励，逐步拉长。把任务拆小、给视觉清单，让他体验“我能完成”。罚抄只会制造厌学。', r:'可达成的小目标不断累积，比惩罚更能建立学习自信。'}
+      ],
+      practice:'今天和孩子一起做一张放学后任务清单（画图即可），完成一项贴一颗星。',
+      myth:'“幼小衔接就是提前学一年级内容”——错。核心是习惯、自控与心理准备，抢跑刷题弊大于利。'},
+    {id:'M6-4', title:'习惯与品格启蒙（案例）',
+      point:'0-6 岁是习惯与品格的播种期，用榜样与微习惯替代说教。',
+      why:'品格（诚实、善良、责任、坚持）不是讲出来的，是在日常关系与重复中被模仿和内化的。正面管教强调做中学。',
+      how:['父母先示范：你想孩子怎样，自己先怎样','固定小仪式：问候、道谢、睡前整理','鼓励式语言：“你帮妹妹，真贴心”而非“你真乖”','犯错时教弥补：“打破了自己的事，我们一起收拾”','家务从小参与，体验我是家庭一员'],
+      cases:[
+        {q:'4岁撒谎说“不是我打的杯子”，要严厉批评吗？', a:'先别急着贴撒谎标签。低龄孩子常分不清想象与现实，或为逃避责罚。平静说“杯子碎了，我们一起收拾”，再教：“做错事说出来，比藏起来更好，我不会骂你。”', r:'安全的环境让孩子更愿意诚实，恐惧才会催生谎话。'},
+        {q:'怎么让孩子学会分享？', a:'分享不能强迫。先尊重物权（“这是你的，你可以决定”），再用榜样与轮换引导：“你玩完给弟弟，弟弟再还你”。真正的分享来自安全感，而非命令。', r:'被尊重物权的孩子，反而更愿意主动分享。'}
+      ],
+      practice:'今天捕捉孩子一个品格闪光点（如等待、帮忙），用具体行为加品质词夸一句。',
+      myth:'“批评才能让孩子长记性”——错。羞耻感催生防御与谎言，具体的鼓励与弥补才塑造品格。'},
+    {id:'M6-5', title:'情绪弹性与冲突解决（案例）',
+      point:'教孩子在冲突中说不、道歉、修补，比替他摆平更有用。',
+      why:'同伴冲突是学习社交规则的天然课堂。父母代劳解决，孩子学不会协商；引导他自己解决，才能长出情绪弹性。',
+      how:['情绪教练四步：命名-接纳-设限-解决','教我信息：“我不喜欢你抢，请还我”','冲突时先分开冷静，再回来说各自想法','引导道歉与修补（“弄坏了一起修好”）','肯定和解：“你们自己解决了，真棒”'],
+      cases:[
+        {q:'两个孩子抢玩具大打出手，我先吼谁？', a:'先确保安全的分开，不急着判对错。等双方平静，各说一句发生了什么，再一起想怎么轮流玩。你的角色是教练，不是法官。', r:'反复练习后，孩子会逐渐用语言而非动手解决。'},
+        {q:'孩子被拒绝就崩溃，抗压太差？', a:'不是差，是还在学。接纳崩溃：“你很失望，因为没轮到”，陪他度过情绪高峰，再复盘下次可以怎么做。弹性是一次次被接住长出来的。', r:'父母的稳定承接，是孩子情绪弹性的地基。'}
+      ],
+      practice:'今天孩子与同伴发生小冲突时，忍住代劳，只用提问引导他俩自己想办法。',
+      myth:'“孩子吵架大人必须立刻主持公道”——错。适度留白，让他在冲突中练习协商与修复。'},
+    {id:'M6-6', title:'安全教育与自我保护（案例）',
+      point:'0-6 岁就要建立身体边界与可求助意识，用赋能而非恐吓的方式。',
+      why:'学前是性教育与安全意识的起点。清楚的身体自主权和“不舒服就拒绝并告诉信任的大人”，是最有效的保护。',
+      how:['教身体隐私部位名称，明确泳衣覆盖处不许别人碰','建立安全圈：哪些大人可以求助','演练不舒服就说不并跑开告诉信任的人','不强迫亲密接触（如“亲叔叔一下”）','用绘本和情景游戏反复练，而非一次性吓唬'],
+      cases:[
+        {q:'怎么跟 3 岁讲不许别人摸？会不会吓到他？', a:'用平静、赋能的语气，像讲交通规则一样自然。指身体部位说“这里是隐私，只有爸爸妈妈帮你洗澡时才能碰，别人不行，不舒服就大声拒绝并告诉我”。不渲染恐惧，只给规则。', r:'早期清晰的边界教育，让孩子既警觉又不恐慌。'},
+        {q:'亲戚逗孩子“你妈不要你了”，要阻止吗？', a:'要。这种玩笑破坏安全感。当场温柔但明确地说“我们不这么说”，并抱过孩子安抚。同时教孩子：“那是逗你玩，妈妈一直在。”', r:'父母的及时保护，比事后解释更能稳固孩子的安全感。'}
+      ],
+      practice:'今天和孩子玩一次谁可以碰、不可以碰的身体边界小游戏，并约定一个安全暗号。',
+      myth:'“这么小讲安全太早、会害怕”——错。用适龄、赋能的方式早讲，是最实在的保护。'}
+  ]},
+  {id:'M7', t:'6-12岁全面发展 · 学龄期篇', s:'学业·同伴·自信·自主', emoji:'🎒', agent:'儿童发展顾问 / 正面管教导师', lessons:[
+    {id:'M7-1', title:'6-7岁：入学适应与学习身份建立',
+      point:'一年级不是“提前学”的比赛，而是孩子建立“我是学生”身份的关键过渡。',
+      milestones:{
+        '认知/学业':['6-7岁 具体运算萌芽：能排序、分类、理解数量','识字与拼音起步，专注约 15-20 分钟','能听懂多步指令'],
+        '社交':['从家庭中心转向同伴与老师','在意“老师喜不喜欢我”','开始有固定玩伴'],
+        '情绪':['自我价值感开始来自外部评价','对批评敏感，怕在同学面前出错'],
+        '生活自理':['独立整理书包、记作业','自己吃饭穿衣、管理文具'],
+        '身体':['大肌肉协调提升，跑跳投更稳','精细动作支持握笔书写']
+      },
+      why:'入学是儿童生活的重大转折。AAP 指出，适应良好的孩子不是“学得最多”的，而是作息规律、情绪稳定、有安全依恋打底的。防护性因素是家庭支持与家校联结，而非抢跑的学科知识。',
+      how:['把开学当成“长大仪式”：准备书包、标记名字，赋予身份感','固定放学流程：先放松/加餐，再作业，不把家变第二课堂','与老师建立沟通，关注情绪而非只问分数','允许“什么都不会”的前几周，多鼓励小进步','在家保留大量玩耍与户外，避免学业填满'],
+      cases:[
+        {q:'孩子一上学就哭、说“不想去”，要不要逼？', a:'先接住情绪：“上学要离开妈妈，你有点害怕对吗？”再给稳定预期：固定告别仪式、承诺准时接、和老师配合安排安抚物。多数 2-4 周缓解；持续抗拒要排查校园适应或社交问题，而非简单逼。', r:'被理解并看到“妈妈说到做到”的孩子，分离焦虑下降最快。'},
+        {q:'周围都在补拼音，我家没学，会不会一开学就垫底？', a:'不必恐慌。一年级从头教，零基础会很快跟上。把这省下的时间投在“能坐住、听得懂指令、敢提问”上，这些才是长期优势。', r:'追踪研究显示提前学的学科优势多在 1-2 年内消失，而学习习惯影响更久。'}
+      ],
+      practice:'今天和孩子做一次“上学准备小仪式”（一起整理书包、贴姓名贴），并约定一个固定的放学拥抱时间。',
+      myth:'“入学前必须认够 1000 字、会算加减”——错。小学从头教，真正要备的是作息、情绪与自理。'},
+    {id:'M7-2', title:'7-9岁：学习习惯与作业管理',
+      point:'作业的目标不是全对，而是养成“计划-执行-检查”的自我管理习惯。',
+      milestones:{
+        '认知/学业':['7-9岁 阅读能力从“学读”转向“通过读来学”','能完成多步任务，计划性增强','开始出现学科偏好'],
+        '社交':['同伴地位更稳固，在意是否被接纳','小团体、从众开始出现'],
+        '情绪':['能掩饰部分情绪，但受挫仍易爆发','对“不公平”敏感'],
+        '生活自理':['可独立完成作业（需陪伴不代做）','自己收拾书桌、整理房间']
+      },
+      why:'此阶段是从“被管”走向“自管”的练习期。正面管教强调：把责任还给孩子，父母做脚手架而非代笔。陪写作业吵架，多半是角色错位——你成了监工，他成了执行者。',
+      how:['设“作业三步走”：先看任务清单→估计时间→做完自查','用计时器把作业拆成 20-25 分钟小段，中间休息','陪伴不代做：多问“你打算怎么解”，少直接给答案','固定作业区与流程，减少讨价还价','完成后由孩子自己核对，错误当作学习机会'],
+      cases:[
+        {q:'陪写作业每天像打仗，我一急就吼，怎么办？', a:'先把角色调回来：你是支持者不是批改机。约定“卡住可以问，但我只提示不代写”；自己情绪升温就积极暂停。必要时和老师沟通作业量是否合适。', r:'当作业回归“孩子的事”，亲子冲突明显下降，作业质量反而更稳定。'},
+        {q:'孩子写作业极慢、边写边玩？', a:'先排除生理因素（视力、专注力），再用结构化：清空桌面干扰、用计时挑战、完成的自由时间归他自己支配作为动力，而非额外加练。', r:'“先完成、自由时间归我”的契约，比催促更能提升效率。'}
+      ],
+      practice:'今天和孩子一起画一张“作业三步卡”（清单-计时-自查），贴书桌，明晚试用一次。',
+      myth:'“盯着写完、全对才算好”——错。包办和苛求会养出依赖或厌学，自我管理能力才是目标。'},
+    {id:'M7-3', title:'9-10岁：同伴关系、友谊与归属感',
+      point:'小学中段的社交，比成绩更影响孩子的自我价值；帮他长出交友技能，而非替他选朋友。',
+      milestones:{
+        '社交':['友谊从“一起玩”升级为“互诉秘密、讲道理”','小团体、排挤、从众明显','开始在意“我有没有朋友”'],
+        '认知/学业':['抽象与逻辑思维发展，爱辩论','能理解他人观点（观点采择）'],
+        '情绪':['情绪更内隐，可能憋在心里','对嘲笑、排斥极度敏感'],
+        '身体':['运动能力分化，团队项目增多','部分女孩进入青春期前期']
+      },
+      why:'9-10 岁是同伴关系的分水岭。被接纳感直接影响自信与学习投入；此阶段也是校园霸凌与排挤的高发期。父母要做“交友教练”与“安全基地”，而非替他解决每一次冲突。',
+      how:['教具体交友技能：邀请一起玩、分享想法、轮流','创造小范围同伴机会（小队、兴趣班）','被排挤时先共情，再一起想对策，必要时联系老师','区分“正常摩擦”与“霸凌”：持续、力量不对等需干预','不轻易贴“胆小/孤僻”，看见他的社交努力'],
+      cases:[
+        {q:'孩子说“没人跟我玩”，被小团体排除，怎么帮？', a:'先共情“被落下很难过”，再扩大交友圈：报一个他擅长的兴趣班、邀请一两个同学单独玩。同时教“加入游戏”的话术（“我可以当裁判吗？”）。若持续被针对、带侮辱，需与老师严肃沟通。', r:'在小范围获得成功联结后，孩子的社交信心会外溢到学校。'},
+        {q:'两个好朋友突然闹翻，孩子哭着回家？', a:'做倾听者而非裁判。帮他说出感受，引导想“下次怎么避免”，不替他绝交也不逼和。友谊的破裂与修复，本身就是学习。', r:'被允许自己处理友谊起伏的孩子，社交韧性更强。'}
+      ],
+      practice:'今天借饭桌聊聊“你最好的朋友是谁、你们喜欢一起做什么”，只听不说教。',
+      myth:'“小孩子打架闹别扭，长大就好”——错。长期被排挤会伤自尊，需要大人看见与适度介入。'},
+    {id:'M7-4', title:'10-12岁：自信、抗挫与成长型思维',
+      point:'把“我很聪明”换成“我努力就有进步”，让孩子敢于挑战、不怕输。',
+      milestones:{
+        '认知/学业':['11-12岁 形式运算/抽象推理萌芽','能计划长远目标、反思自己','元认知（知道自己怎么学）发展'],
+        '情绪':['自我价值高度依赖比较与评价','在意“我是不是不够好”','开始隐藏脆弱'],
+        '社交':['同伴影响超过父母','偶像、榜样、亚文化出现'],
+        '身体':['青春期发育陆续启动（女孩 8-13，男孩 9-14）','体像意识出现']
+      },
+      why:'此阶段孩子频繁比较成绩、外貌、特长，易陷入“固定型思维”（不行就是笨）。德韦克的成长型思维研究证明：表扬努力与策略，而非天赋，能显著提升抗挫与学业坚持。',
+      how:['夸努力与策略：“你每天练 20 分钟，进步看得见”而非“你真聪明”','把失败正常化：“没考好=这次方法不对，不是你不行”','用“暂时还不会”替代“做不到”','示范大人也会失败并复盘','提供适度挑战，避免一直待在舒适区'],
+      cases:[
+        {q:'比赛输了就崩溃、说“我再也不参加了”？', a:'先共情失望，不急着安慰“下次赢”。肯定他的投入，再一起看“哪一步可以不同”。把焦点从结果移回过程，让他知道努力本身被看见。', r:'被允许失败的孩子，更敢再次尝试，韧性逐步长出来。'},
+        {q:'总说“我数学就是笨”，怎么扭转？', a:'这是固定型思维的标签。拆给他看：是“这块还没掌握”，不是“人笨”。找一个小突破点（如计算粗心）专门练，用进步 evidence 替换旧标签。', r:'具体的小成功会一点点撬动“我不行”的信念。'}
+      ],
+      practice:'今天捕捉孩子一次“努力而非天赋”的瞬间，用“我看到你练了…”句式夸一句。',
+      myth:'“多夸孩子聪明能建立自信”——错。夸聪明让人怕失败、回避挑战；夸努力才养出成长型思维。'},
+    {id:'M7-5', title:'数字素养与屏幕管理（手机 · 游戏 · 网络）',
+      point:'与其严防死守，不如从小培养“数字公民”：会用时长、会甄别、会保护隐私。',
+      milestones:{
+        '认知':['能理解规则与后果，适合共建屏幕契约','开始大量使用网络查资料、社交'],
+        '社交':['同伴交流大量转移到线上','易受网络从众、比较、霸凌影响'],
+        '情绪':['游戏胜负、点赞数影响情绪','刷屏易成瘾，挤占睡眠与作业']
+      },
+      why:'6-12 岁是数字习惯定型期。AAP 建议家庭共建媒体计划，而非简单没收。禁网容易催生“地下上网”，而共同制定规则+培养素养，才能让孩子未来独立、安全用网。',
+      how:['家庭共建“屏幕契约”：时长、地点（不在卧室）、内容白名单','公共区域充电，睡前 1 小时交设备','教隐私保护：不晒住址学校、不私聊陌生人','陪孩子识别虚假信息与网络霸凌','用“共同喜欢的活动”填补空出的屏幕时间，而非只剩禁止'],
+      cases:[
+        {q:'一收手机就炸，说“同学都有就我没有”？', a:'共情他的社交压力，但不被裹挟。用家庭会议定清晰规则（如周末每天 1 小时），让他参与制定，拥有感会降低对抗。同时提供替代联结：约同学线下玩。', r:'由孩子参与制定的规则，遵守度远高于单方面禁令。'},
+        {q:'发现孩子在网上被骗/被陌生人搭话，怎么处理？', a:'先稳住，不暴怒责骂（否则他下次不敢说）。核实情况、保留证据、设置隐私与好友权限，借机教“网络陌生人=现实陌生人”。必要时联系平台与学校。', r:'安全的环境让孩子愿意持续向你求助，比一次惩罚重要得多。'}
+      ],
+      practice:'本周开一次家庭会议，和孩子一起写下“我们的屏幕约定”（不超过 5 条），双方签字贴冰箱。',
+      myth:'“小学不给手机就万事大吉”——错。数字素养要从小练，等青春期再管早已定型且更对立。'},
+    {id:'M7-6', title:'身体界限、性教育与青春期前奏',
+      point:'性教育不是一次谈话，而是一路可问的开放通道；青春期前奏，先帮身体与心理做准备。',
+      milestones:{
+        '身体':['女孩 8-13 岁、男孩 9-14 岁陆续进入青春期','第二性征、身高体重突增','体像与隐私意识增强'],
+        '认知':['能理解“生命的来源”“身体自主”','开始对性与身体好奇'],
+        '情绪/社交':['对异性/同性的好感萌芽','害羞、在意身体变化']
+      },
+      why:'6-12 岁是性教育的黄金窗口。权威指南强调用正确名称、科学客观地讲身体，能提升自我保护力与身体接纳。把“遗精/月经/变声”当成正常生理课，比临时慌乱解释更稳。',
+      how:['用正确名称讲身体部位，不神秘化','明确“身体自主”：泳衣覆盖处不许别人碰，也不强迫亲昵','提前科普青春期变化，男孩女孩都讲对方的','对“喜欢同学”不羞辱，当作正常情感萌芽','随时可问：回答科学、简短、不尬笑'],
+      cases:[
+        {q:'女儿 9 岁来初潮，吓得哭，怎么安抚？', a:'平静当作“长大礼”：准备用品、手把手教，告诉她这是健康正常的。父亲也要自然支持，不回避。事先（8 岁左右）科普能大幅减少惊吓。', r:'被科学、坦然对待的身体变化，孩子更少羞耻与焦虑。'},
+        {q:'儿子问“我为什么会勃起/长毛毛”，要不要糊弄过去？', a:'用科学、平静的短句解释这是正常发育，和长高一样。不尴尬、不笑话，让他知道这类问题随时能问，比一次含糊回答重要。', r:'开放通道能挡住网络上的错误信息与羞耻感。'}
+      ],
+      practice:'本周选一个平静时刻，和孩子各看一页身体发育科普图，自然聊“每个人都会经历，时间不同很正常”。',
+      myth:'“性教育会让孩子变坏/提前学坏”——错。科学、开放的性教育提升保护力与身体接纳，封堵才催生好奇与风险。'},
+    {id:'M7-7', title:'家庭责任、零花钱与自主管理',
+      point:'给孩子“管钱、管事”的真实练习，是责任感与判断力的摇篮。',
+      milestones:{
+        '生活自理':['可承担固定家务并坚持','能管理零花钱、做简单计划','自己安排学习与玩耍时间'],
+        '认知':['理解“想要≠需要”','能权衡取舍、延迟满足'],
+        '社交/情绪':['在家庭决策中有发言权','被信任感提升责任感']
+      },
+      why:'责任感不是长大自然就有，是在“被赋予真实责任”中长出来的。正面管教强调家庭贡献感：孩子感到“我对家庭有用”，归属感与价值感随之提升。',
+      how:['分配固定家务（倒垃圾、喂宠物、摆碗），不付钱也做（家庭一员）','零花钱分“消费/储蓄/分享”三罐，练规划','让孩子参与家庭决策（周末去哪、买什么）','犯错不苛责，一起复盘“下次怎么不同”','逐步把时间安排权交还，你退后半步'],
+      cases:[
+        {q:'给零花钱怕他乱花、不给又怕不会管，怎么办？', a:'给，但配“三罐法”：消费/储蓄/分享。让他自己决定，花错也是学习。你只问“这周怎么安排的”，不替他后悔。几次之后规划力自然来。', r:'被信任管钱的孩子，反而更珍惜、更会权衡。'},
+        {q:'家务总得催，说了多少遍都不做？', a:'先检查是否“任务太模糊”。用可视清单+固定节奏（如饭后摆碗），做成家庭惯例而非临时命令；完成后致谢“有你帮忙真轻松”，强化贡献感。', r:'惯例+致谢比唠叨更能把家务变内在责任。'}
+      ],
+      practice:'今天和孩子一起设“三罐零花钱”，并分配一项他专属的固定家务，写进家庭惯例表。',
+      myth:'“孩子小，别让他管钱管事”——错。责任感靠真实练习，包办越多，自主越晚熟。'}
+  ]},
+];
+
+const QUOTES = [
+  '先接住情绪，再处理事情。',
+  '父亲十分钟，胜过说教一小时。',
+  '妈妈也需要被照顾，这不是自私。',
+  '和善而坚定：尊重孩子，也尊重自己。',
+  '小步坚持，比一次完美更重要。',
+  '青春期孩子要的是顾问，不是老板。',
+  '鼓励努力，而非夸聪明。',
+  '家庭会议，让每个人都被听见。',
+  '0-3岁最宝贵的大脑养料，是回应性的人与互动。',
+  '把孩子的“不”当成自我觉醒，而不是挑战权威。',
+  '游戏，就是学龄前孩子最高效的学习。',
+  '幼小衔接先练习惯与自控，抢跑刷题弊大于利。',
+  '早期清晰的身体边界，是最实在的安全保护。',
+];
+
+/* ---------- 存储 ---------- */
+const LS = {
+  get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},
+  set(k,v){localStorage.setItem(k,JSON.stringify(v))}
+};
+let completed = LS.get('pp_completed', []);
+let streak = LS.get('pp_streak', 0);
+let last = LS.get('pp_last', '');
+let notified = LS.get('pp_notified', '');
+let remindTime = LS.get('pp_remind', '20:00');
+let notifyOn = LS.get('pp_notify', false);
+
+const ALL = MODULES.flatMap(m=>m.lessons);
+const TODAY = ()=>new Date().toISOString().slice(0,10);
+const YESTERDAY = ()=>{const d=new Date();d.setDate(d.getDate()-1);return d.toISOString().slice(0,10)};
+
+/* ---------- 渲染课程 ---------- */
+function renderModules(){
+  const box = document.getElementById('modules');
+  box.innerHTML = '';
+  MODULES.forEach(m=>{
+    const done = m.lessons.filter(l=>completed.includes(l.id)).length;
+    const pct = Math.round(done/m.lessons.length*100);
+    const el = document.createElement('div');
+    el.className='module';
+    el.innerHTML = `
+      <div class="head" data-id="${m.id}">
+        <div class="emoji">${m.emoji}</div>
+        <div class="mt"><div class="t">${m.t}</div><div class="s">${m.s}</div>
+          <div class="bar"><i style="width:${pct}%"></i></div></div>
+        <div class="chev">▾</div>
+      </div>
+      <div class="lessons"></div>`;
+    const ls = el.querySelector('.lessons');
+    m.lessons.forEach(l=>{
+      const isDone = completed.includes(l.id);
+      const row = document.createElement('div');
+      row.className='lesson'+(isDone?' done':'');
+      row.innerHTML = `<div class="chk">${isDone?'✓':''}</div>
+        <div class="lt">${l.title}</div><div class="go">查看 ›</div>`;
+      row.onclick = ()=>openLesson(m,l);
+      ls.appendChild(row);
+    });
+    el.querySelector('.head').onclick = ()=>el.classList.toggle('open');
+    box.appendChild(el);
+  });
+}
+
+/* ---------- 课时详情 ---------- */
+function openLesson(m,l){
+  const isDone = completed.includes(l.id);
+  const sheet = document.getElementById('sheet');
+  sheet.innerHTML = `
+    <span class="pill">${m.emoji} ${m.t} · ${m.agent}</span>
+    <h2>${l.title}</h2>
+    <div class="sec"><div class="h">一句话要点</div><p>${l.point}</p></div>
+    <div class="sec"><div class="h">为什么</div><p>${l.why}</p></div>
+    <div class="sec"><div class="h">怎么做</div><ul>${l.how.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+    ${l.milestones?`<div class="sec"><div class="h">发展里程碑（可对照）</div>${Object.entries(l.milestones).map(([k,v])=>`<p style="margin:8px 0 2px;font-weight:600;color:var(--ink)">${k}</p><ul>${v.map(x=>`<li>${x}</li>`).join('')}</ul>`).join('')}</div>`:''}
+    ${l.cases?`<div class="sec"><div class="h">真实案例参考</div>${l.cases.map(c=>`<div style="background:var(--teal-soft);border-radius:10px;padding:10px 12px;margin:8px 0"><p style="margin:0 0 5px"><b>🙋 情境：</b>${c.q}</p><p style="margin:0 0 5px"><b>✅ 怎么做：</b>${c.a}</p>${c.r?`<p style="margin:0;color:var(--muted)"><b>🌟 效果：</b>${c.r}</p>`:''}</div>`).join('')}</div>`:''}
+    <div class="sec"><div class="h">今日一练</div><p>${l.practice}</p></div>
+    <div class="sec"><div class="h">常见误区</div><p>${l.myth}</p></div>
+    <button class="btn ${isDone?'ghost':''} doneBtn" id="doneBtn">
+      ${isDone?'↺ 标记为未完成':'✓ 标记已完成'}</button>`;
+  document.getElementById('doneBtn').onclick = ()=>{
+    if(completed.includes(l.id)) completed = completed.filter(x=>x!==l.id);
+    else completed.push(l.id);
+    LS.set('pp_completed', completed);
+    closeSheet(); renderModules(); renderProgress(); toast(isDone?'已取消完成':'已完成，真棒！🌟');
+  };
+  document.getElementById('mask').classList.add('show');
+}
+function closeSheet(){document.getElementById('mask').classList.remove('show')}
+document.getElementById('mask').onclick = e=>{if(e.target.id==='mask')closeSheet()};
+
+/* ---------- 进度 ---------- */
+function renderProgress(){
+  document.getElementById('sDone').textContent = completed.length;
+  document.getElementById('sTotal').textContent = ALL.length;
+  document.getElementById('sStreak').textContent = streak;
+  const pct = Math.round(completed.length/ALL.length*100);
+  document.getElementById('ovBar').style.width = pct+'%';
+  document.getElementById('ovText').textContent = pct+'%';
+  const box = document.getElementById('pmods'); box.innerHTML='';
+  MODULES.forEach(m=>{
+    const d = m.lessons.filter(l=>completed.includes(l.id)).length;
+    const p = Math.round(d/m.lessons.length*100);
+    const row = document.createElement('div');
+    row.className='pmod';
+    row.innerHTML = `<div class="nm">${m.emoji} ${m.t}</div>
+      <div class="bar"><i style="width:${p}%"></i></div><div class="pc">${d}/${m.lessons.length}</div>`;
+    box.appendChild(row);
+  });
+}
+
+/* ---------- 今日 ---------- */
+function dayQuote(){
+  const idx = Math.floor(Date.now()/86400000);
+  return QUOTES[idx % QUOTES.length];
+}
+function renderToday(){
+  const q = dayQuote();
+  document.getElementById('qTop').textContent = q;
+  document.getElementById('qBig').textContent = q;
+  document.getElementById('todayDate').textContent = new Date().toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
+  document.getElementById('remindTime').value = remindTime;
+  document.getElementById('remindState').textContent = notifyOn?'已开启 · '+remindTime:'未开启';
+  const cb = document.getElementById('checkinBtn');
+  cb.textContent = (last===TODAY()) ? '✅ 今日已打卡（连续 '+streak+' 天）' : '✅ 今日打卡';
+}
+document.getElementById('checkinBtn').onclick = ()=>{
+  const t = TODAY();
+  if(last===t){toast('今天已经打卡啦～');return;}
+  streak = (last===YESTERDAY()) ? streak+1 : 1;
+  last = t; LS.set('pp_streak',streak); LS.set('pp_last',last);
+  renderToday(); renderProgress();
+  toast('打卡成功！连续 '+streak+' 天 🔥');
+};
+
+/* ---------- 通知 / 每日推送 ---------- */
+document.getElementById('remindTime').onchange = e=>{
+  remindTime = e.target.value; LS.set('pp_remind',remindTime);
+  document.getElementById('remindState').textContent = notifyOn?'已开启 · '+remindTime:'未开启';
+  if(notifyOn && 'serviceWorker' in navigator) schedulePush();
+};
+document.getElementById('notifyBtn').onclick = async ()=>{
+  if(!('Notification' in window)){toast('当前浏览器不支持通知');return;}
+  if(Notification.permission==='default'){
+    const p = await Notification.requestPermission();
+    if(p!=='granted'){toast('通知权限被拒绝');return;}
+  }
+  notifyOn = true; LS.set('pp_notify',true);
+  document.getElementById('remindState').textContent = '已开启 · '+remindTime;
+  document.getElementById('notifyBtn').textContent='已开启';
+  try{
+    await navigator.serviceWorker.register('sw.js');
+    schedulePush();
+    swNotify('父母教育学习工作台','已开启每日提醒，每天 '+remindTime+' 见 ☀️');
+  }catch(e){toast('已开启（后台推送需安装到主屏）')}
+};
+function schedulePush(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.ready.then(reg=>{
+    const [h,m] = remindTime.split(':').map(Number);
+    const now = new Date();
+    const target = new Date(); target.setHours(h,m,0,0);
+    if(target<=now) target.setDate(target.getDate()+1);
+    const ms = target - now;
+    setTimeout(()=>{
+      swNotify('今日一句', dayQuote());
+      notified = TODAY(); LS.set('pp_notified',notified);
+      schedulePush(); // 次日继续
+    }, ms);
+  });
+}
+function swNotify(title,body){
+  if('serviceWorker' in navigator && 'Notification' in window && Notification.permission==='granted'){
+    navigator.serviceWorker.ready.then(reg=>reg.showNotification(title,{body,icon:'icons/icon-512.png',badge:'icons/icon-512.png'}));
+  }
+}
+
+/* ---------- 导航 ---------- */
+document.querySelectorAll('nav.tab button').forEach(b=>{
+  b.onclick = ()=>{
+    document.querySelectorAll('nav.tab button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    document.getElementById('v-'+b.dataset.v).classList.add('active');
+  };
+});
+
+/* ---------- toast ---------- */
+let toastT;
+function toast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),1800);
+}
+
+/* ---------- 资源库：理念 / 作息 / 书单 / 蒙氏 ---------- */
+const ROUTINES = [
+  {age:'0-1岁', note:'以吃-睡-互动循环为主，按需不定时；重点是及时回应与面对面互动。', slots:[
+    ['7:00','起床喂奶、换尿布、晨间微笑互动'],
+    ['9:00','小睡（按需）'],
+    ['10:00','俯卧练习 3-5 分钟 + 面对面“妈妈语”'],
+    ['12:00','喂奶；6 月左右加辅食泥'],
+    ['15:00','亲子游戏、户外散步看世界'],
+    ['18:00','洗澡抚触、肌肤接触'],
+    ['19:30','睡前程序：喂奶-故事-哄睡'],
+    ['夜间','按需夜奶，逐步拉长夜睡间隔']
+  ]},
+  {age:'1-2岁', note:'建立大致昼夜节律，安排自主进食与探索时间。', slots:[
+    ['7:00','起床、早餐、自己拿勺尝试'],
+    ['9:30','户外探索、推拉玩具'],
+    ['11:00','午餐 + 午睡'],
+    ['15:00','亲子共读、搭积木'],
+    ['17:30','大运动：走跑跳'],
+    ['18:30','晚餐、参与收碗'],
+    ['19:30','洗澡 + 睡前一本书'],
+    ['20:30','入睡']
+  ]},
+  {age:'2-3岁', note:'固定流程给孩子秩序感，加入如厕与家务萌芽。', slots:[
+    ['7:00','起床早餐（自己吃）'],
+    ['9:00','自由游戏、假装过家家'],
+    ['11:00','午餐 + 如厕尝试 + 午睡'],
+    ['15:30','户外、同伴互动'],
+    ['17:30','一起做家务（收玩具）'],
+    ['18:30','晚餐'],
+    ['19:30','共读 + 二选一睡前流程'],
+    ['20:30','入睡']
+  ]},
+  {age:'3-4岁', note:'入园节律过渡，强调情绪命名与规律作息。', slots:[
+    ['7:00','起床、自己穿衣（部分）'],
+    ['8:30','幼儿园 / 游戏'],
+    ['12:00','午餐 + 午睡'],
+    ['15:30','户外、轮流游戏'],
+    ['17:30','亲子共读、情绪命名'],
+    ['18:30','晚餐、摆碗筷'],
+    ['19:30','安静活动 + 睡前仪式'],
+    ['20:30','入睡']
+  ]},
+  {age:'4-5岁', note:'增加项目式游戏与责任小任务。', slots:[
+    ['7:00','起床、自己穿、早餐'],
+    ['9:00','幼儿园 / 项目游戏'],
+    ['12:00','午餐午休'],
+    ['16:00','户外、骑行、球类'],
+    ['17:30','亲子阅读、提问时间'],
+    ['18:30','晚餐、小家务'],
+    ['19:30','自由绘画 / 桌面游戏'],
+    ['20:30','入睡']
+  ]},
+  {age:'5-6岁', note:'强化任务清单与独立准备，衔接小学。', slots:[
+    ['7:00','起床、整理床铺、早餐'],
+    ['8:00','幼儿园 / 前书写游戏'],
+    ['12:00','午餐午休'],
+    ['16:00','运动、同伴合作游戏'],
+    ['17:30','任务清单：收拾书包'],
+    ['18:30','晚餐、家务'],
+    ['19:30','亲子阅读、聊聊今天'],
+    ['20:30','独立入睡准备']
+  ]},
+];
+const BOOKS = [
+  {age:'0-1岁', list:[
+    {t:'黑白卡 / 彩色卡', a:'视觉激发', w:'高对比图刺激新生儿视觉发育'},
+    {t:'《蹦！》《哇！》', a:'松冈达英', w:'拟声互动，逗引表情与发音'},
+    {t:'《亲爱的动物园》', a:'罗德·坎贝尔', w:'翻翻书，激发探索与期待'},
+    {t:'布书 / 洗澡书', a:'——', w:'可啃咬翻弄，建立早期书感'}
+  ]},
+  {age:'1-2岁', list:[
+    {t:'《小熊宝宝绘本》', a:'佐佐木洋子', w:'如厕、排队、打招呼等生活认知'},
+    {t:'《点点点》', a:'埃尔维·杜莱', w:'互动操作，理解因果'},
+    {t:'《好饿的毛毛虫》', a:'艾瑞·卡尔', w:'数数、食物与星期概念'},
+    {t:'《脸，脸，各种各样的脸》', a:'——', w:'认知表情，启蒙情绪'}
+  ]},
+  {age:'2-3岁', list:[
+    {t:'《妈妈，买绿豆！》', a:'曾阳晴', w:'生活温情，建立安全感'},
+    {t:'《菲菲生气了》', a:'莫莉·卞', w:'情绪管理的经典入门'},
+    {t:'《是谁嗯嗯在我的头上》', a:'维尔纳·霍尔茨瓦特', w:'趣味认知，缓解如厕紧张'},
+    {t:'《阿立会穿裤子了》', a:'神泽利子', w:'鼓励自理与坚持'}
+  ]},
+  {age:'3-4岁', list:[
+    {t:'《我爸爸》《我妈妈》', a:'安东尼·布朗', w:'亲情认同，温暖联结'},
+    {t:'《大卫，不可以》', a:'大卫·香农', w:'规则与幽默，孩子有共鸣'},
+    {t:'《魔法亲亲》', a:'奥黛莉·潘恩', w:'缓解分离焦虑的安抚绘本'},
+    {t:'《生气汤》', a:'贝西·艾芙瑞', w:'用游戏化解愤怒'}
+  ]},
+  {age:'4-5岁', list:[
+    {t:'《第一次上街买东西》', a:'筒井赖子', w:'独立与勇气的成长体验'},
+    {t:'《南瓜汤》', a:'海伦·库柏', w:'合作与冲突的解决'},
+    {t:'《朱家故事》', a:'安东尼·布朗', w:'家务分工与性别角色反思'},
+    {t:'《害羞的面条和兴奋的鸡蛋》', a:'——', w:'丰富情绪词汇'}
+  ]},
+  {age:'5-6岁', list:[
+    {t:'《小阿力的大学校》', a:'罗伦斯·安荷特', w:'入学准备与学校焦虑'},
+    {t:'《大头鱼上学去》', a:'德博拉·戴森', w:'面对新环境的紧张'},
+    {t:'《彩虹色的花》', a:'麦克·格雷涅茨', w:'分享与帮助他人'},
+    {t:'《肚子里有个火车站》', a:'鲁斯曼·安娜', w:'用故事讲健康饮食'}
+  ]},
+];
+const MONTESSORI = [
+  {age:'0-1岁', items:['黑白卡视觉追视','摇铃抓握（手眼协调）','镜子互动（自我认知）','不同质地触觉板','俯卧抬头自由活动']},
+  {age:'1-2岁', items:['抓握搬运：积木从一个碗到另一个','形状配对嵌板','推拉玩具练走路','自主用勺进食','递东西等小家务']},
+  {age:'2-3岁', items:['自己脱鞋 / 衣','倒水 / 舀豆（感官+精细）','串珠 / 穿线','颜色大小分类配对','照顾植物、浇花']},
+  {age:'3-4岁', items:['自己穿脱衣、折叠','剪纸 / 撕贴','数数 1-10 实物','感官瓶 / 声音配对','准备餐桌']},
+  {age:'4-5岁', items:['系鞋带 / 扣扣子','描红 / 控笔','数到 20、简单加法实物','砂纸字母卡','独立整理书包']},
+  {age:'5-6岁', items:['系鞋带、打结','前书写、写名字','十进制初步（串珠）','读简单绘本','计划并执行小任务']},
+];
+
+let montDone = LS.get('pp_mont', []);
+function buildRoutines(){
+  return ROUTINES.map(r=>`<div class="rt"><div class="age-h">${r.age}</div><div class="note">${r.note}</div>${r.slots.map(s=>`<div class="row"><div class="tm">${s[0]}</div><div class="ac">${s[1]}</div></div>`).join('')}</div>`).join('');
+}
+function buildBooks(){
+  return BOOKS.map(b=>`<div style="margin:10px 0"><div class="age-h">${b.age}</div>${b.list.map(x=>`<div class="bk"><div class="bt">${x.t}</div><div class="ba">${x.a}</div><div class="bw">${x.w}</div></div>`).join('')}</div>`).join('');
+}
+function buildMontessori(){
+  return MONTESSORI.map(g=>{
+    const items = g.items.map((it,i)=>{const id=g.age+'-'+i; const on=montDone.includes(id);
+      return `<div class="mk ${on?'done':''}" data-id="${id}"><div class="cb">${on?'✓':''}</div><div class="mk-t">${it}</div></div>`;}).join('');
+    return `<div style="margin:10px 0"><div class="age-h">${g.age}</div>${items}</div>`;
+  }).join('');
+}
+const RESOURCES = [
+  {id:'R1', t:'总体理念', s:'科学育儿的三大支柱', emoji:'🌟', html:`<h4>核心信念</h4>
+<ul>
+<li>先连接，再纠正——孩子感觉被理解才听得进道理</li>
+<li>安全依恋是一切发展的地基</li>
+<li>每个孩子有自己的节奏，不盲目比进度</li>
+<li>父母也需要被照顾，不是超人</li>
+</ul>
+<h4>三大支柱</h4>
+<ul>
+<li><b>关系</b>：安全依恋与真实联结</li>
+<li><b>自主</b>：允许探索、试错与说“不”</li>
+<li><b>界限</b>：和善而坚定，有连接也有规则</li>
+</ul>
+<p>科学育儿不是照书养，而是用可靠原则 + 对自己孩子的观察，做“足够好”的父母。依据 AAP 指南、正面管教与《何以为父》《何以为母》。</p>`},
+  {id:'R2', t:'小孩快乐成长', s:'被爱、自主、联结', emoji:'😊', html:`<p>真正的快乐成长 = 安全中被爱 + 自主中探索 + 真实的人际联结，而非课程填满与物质奖励。</p>
+<h4>日常怎么做</h4>
+<ul>
+<li>保证无干扰的专属陪伴时间</li>
+<li>允许无聊与自由玩耍（游戏即学习）</li>
+<li>少比较、多看见孩子的努力</li>
+<li>用鼓励而非奖惩驱动内在动力</li>
+<li>保护充足睡眠与户外时间</li>
+</ul>
+<p>快乐不是永远在笑，而是情绪被接纳、困难被接住。允许孩子有负面情绪，才是健康的快乐成长。</p>`},
+  {id:'R3', t:'家长情绪管理', s:'先稳自己，再稳孩子', emoji:'🧘', html:`<p>家长的情绪是家庭的天气。先稳住自己，才能稳住孩子。</p>
+<h4>识别升温信号</h4>
+<ul><li>嗓门变大、语速加快</li><li>心跳加快、胸口发紧</li><li>想甩狠话、想甩手</li></ul>
+<h4>三步降温</h4>
+<ul>
+<li>觉察：对自己说“我要上头了”</li>
+<li>积极暂停：说“我需要冷静一下”，离开现场</li>
+<li>回来修复：道歉 + 重新连接，比假装没事更好</li>
+</ul>
+<h4>日常蓄能</h4>
+<ul>
+<li>每天留 20 分钟只属于自己</li>
+<li>识别枯竭信号，及早喊停</li>
+<li>向外具体求助，不硬撑</li>
+<li>夫妻轮岗，互相补位</li>
+</ul>
+<p>吼完别陷进内疚循环——道歉与修复，比完美更重要。</p>`},
+  {id:'R4', t:'正面管教', s:'和善而坚定', emoji:'🌱', html:`<p>正面管教 = 和善而坚定：既不惩罚也不娇纵，连接与界限并存。</p>
+<h4>核心理念</h4>
+<ul>
+<li>孩子需要归属感与价值感</li>
+<li>错误是学习的机会（非羞耻）</li>
+<li>先连接再纠正</li>
+</ul>
+<h4>常用工具</h4>
+<ul>
+<li>有限选择：把命令变二选一</li>
+<li>启发式提问：用“你觉得呢”代替说教</li>
+<li>积极暂停：情绪升温时的冷静角</li>
+<li>鼓励式语言：表扬努力而非聪明</li>
+<li>家庭会议：让每个人被听见</li>
+<li>矫正错误 3R：承认·和好·解决</li>
+</ul>
+<h4>与惩罚的区别</h4>
+<p>惩罚让孩子恐惧、顺从或报复；正面管教让孩子反思、负责、有力量。</p>`},
+  {id:'R5', t:'一日作息表示例', s:'分龄可参照', emoji:'⏰', html: buildRoutines()},
+  {id:'R6', t:'分龄绘本书单', s:'真实经典绘本', emoji:'📚', html: buildBooks()},
+  {id:'R7', t:'蒙氏教育清单', s:'可勾选实践', emoji:'🧩', html: buildMontessori(), checklist:true},
+];
+
+function renderResources(){
+  const box=document.getElementById('resources'); box.innerHTML='';
+  RESOURCES.forEach(r=>{
+    const el=document.createElement('div'); el.className='res';
+    el.innerHTML=`<div class="head"><div class="emoji">${r.emoji}</div><div class="mt"><div class="t">${r.t}</div><div class="s">${r.s}</div></div><div class="chev">▾</div></div><div class="body">${r.html}</div>`;
+    el.querySelector('.head').onclick=()=>el.classList.toggle('open');
+    box.appendChild(el);
+  });
+  box.querySelectorAll('.mk').forEach(mk=>{
+    mk.onclick=()=>{const id=mk.dataset.id;
+      if(montDone.includes(id)) montDone=montDone.filter(x=>x!==id); else montDone.push(id);
+      LS.set('pp_mont',montDone);
+      mk.classList.toggle('done');
+      mk.querySelector('.cb').textContent = mk.classList.contains('done')?'✓':'';
+    };
+  });
+}
+
+/* ---------- 可检索问答库 ---------- */
+const QALIB = [
+  {q:'宝宝落地就醒，非要抱着睡，怎么破？', a:'用“放下技巧”：等进入深睡（手脚放松、呼吸匀）再放，先放屁股再头，留一件带大人气味的衣物在旁。这是建立睡眠，不是惯坏，可逐步拉长放下的间隔。', age:'0-1', cat:'依恋睡眠', tags:['抱睡','睡眠']},
+  {q:'母乳喂到多久该加辅食？', a:'约 6 月龄开始添辅食，同时继续母乳。第一口选高铁米粉，单一食材加起，观察 2-3 天过敏。不早于 4 月、不晚于 6 月。', age:'0-1', cat:'喂养健康', tags:['辅食','喂养']},
+  {q:'1岁多一不顺心就尖叫、打人，怎么管？', a:'先共情命名情绪，从背后环抱防止伤己伤人，冷处理后给替代：“可以咬牙胶，不可以咬人”。打人多为表达失败或求关注。', age:'1-2', cat:'情绪发脾气', tags:['发脾气','打人']},
+  {q:'孩子爱咬人怎么办？', a:'多为出牙、表达失败或求关注。及时制止并说“不可以咬”，给牙胶替代，教用语言表达；记录触发情境（累/饿/被抢）提前预防。', age:'1-2', cat:'行为纪律', tags:['咬人','行为']},
+  {q:'2岁多爱说“不”、跟我对着干？', a:'这是自我觉醒的健康表现。用二选一给自主感（“先刷牙还是先收玩具？”），预留过渡时间，避免陷入权力战。', age:'2-3', cat:'行为纪律', tags:['叛逆','自主']},
+  {q:'如厕训练总失败，要穿训练裤吗？', a:'先看准备信号（表达便意、尿布常干 2 小时以上、对马桶好奇）。训练裤可帮助感知“湿”，但别因意外羞辱；成功才具体鼓励。', age:'2-3', cat:'如厕自理', tags:['如厕','训练裤']},
+  {q:'二胎出生后老大突然退行（尿裤子、要奶瓶）？', a:'常见退行求关注。保证每天有专属一对一时间，让老大当“小帮手”，不比较两娃，接纳短暂倒退。', age:'2-3', cat:'同胞二胎', tags:['二胎','退行']},
+  {q:'入园分离焦虑严重，天天哭着不让走？', a:'建立固定简短的告别仪式，不偷偷溜走；承诺“放学第一个来接”并做到；给安抚物，与老师配合，通常 2-4 周缓解。', age:'3-4', cat:'入园适应', tags:['入园','分离焦虑']},
+  {q:'在幼儿园被抢玩具只会哭？', a:'先共情“玩具被拿走你很委屈”，再教表达边界：“这是我先拿的，还给我”或找老师。回家用角色扮演反复练。', age:'3-4', cat:'社交同伴', tags:['抢玩具','社交']},
+  {q:'公共场合躺地撒泼，路人围观好尴尬？', a:'蹲下平视共情，不妥协也不羞辱；可先带离现场降温，事后复盘规则。你的稳定比路人的眼光重要。', age:'3-4', cat:'情绪发脾气', tags:['公共场合','发脾气']},
+  {q:'4岁撒谎说“不是我干的”？', a:'低龄常分不清想象与现实，或为逃避责罚。营造安全：做错说出来不骂，教弥补（“我们一起收拾”）。恐惧才催生谎话。', age:'4-5', cat:'行为纪律', tags:['撒谎','品格']},
+  {q:'孩子不爱分享被说小气？', a:'先尊重物权（“这是你的，你决定”），再用轮换与榜样引导。真正的分享来自安全感，强迫只会更紧抓。', age:'4-5', cat:'社交同伴', tags:['分享','物权']},
+  {q:'孩子说话有点结巴，要担心吗？', a:'4-5 岁思维快于语言易卡顿，多数数月自愈。别催促打断，慢说示范，留足表达时间；持续半年或伴其他迟缓再咨询儿保。', age:'4-5', cat:'语言沟通', tags:['结巴','语言']},
+  {q:'快上小学要不要提前学拼音算术？', a:'重点投资习惯、自控与任务意识（坐得住、听得懂指令、会整理、敢提问），生活中自然渗透即可。抢跑刷题优势多 1-2 年消失，且易厌学。', age:'5-6', cat:'入园适应', tags:['幼小衔接','学习']},
+  {q:'坐不住、写作业磨蹭？', a:'用短时高频：计时 10 分钟专注即鼓励，逐步拉长；任务拆小、给视觉清单。罚抄制造厌学，小目标累积才建自信。', age:'5-6', cat:'行为纪律', tags:['专注','磨蹭']},
+  {q:'一吼完就后悔，怎么控制脾气？', a:'觉察升温信号，说“妈妈需要冷静一下”积极暂停，回来道歉修复。家长先冷静，是冲突降级的关键。', age:'通用', cat:'家长情绪', tags:['家长情绪','吼叫']},
+  {q:'育儿焦虑，总怕自己做得不对？', a:'接受“足够好”父母，不追求完美；建立支持系统，区分“可控”（回应方式）与“不可控”（孩子天赋节奏）。', age:'通用', cat:'家长情绪', tags:['焦虑','自我照顾']},
+  {q:'正面管教是不是不惩罚、由着孩子？', a:'错。和善而坚定：尊重孩子也尊重自己，有连接也有界限，后果自然相关且尊重。既不惩罚也不娇纵。', age:'通用', cat:'正面管教', tags:['正面管教','误区']},
+  {q:'什么是“积极暂停”？孩子不肯去怎么办？', a:'是情绪升温时的冷静角，温馨非惩罚，放书与软垫。孩子不愿可大人先示范用：“爸爸现在去暂停一下。”', age:'通用', cat:'正面管教', tags:['积极暂停','工具']},
+  {q:'启发式提问怎么用？', a:'用“你觉得呢/怎么会这样/怎么办”代替说教，把思考还给孩子，培养责任与解决问题能力。', age:'通用', cat:'正面管教', tags:['启发式提问','工具']},
+  {q:'家庭会议怎么开？', a:'固定时间，人人发言（包括孩子），解决问题并相互致谢。让孩子感到被听见，是归属感的来源。', age:'通用', cat:'正面管教', tags:['家庭会议','工具']},
+  {q:'早教机、视频能开发智力吗？', a:'0-3 岁大脑养料是回应性的人、真实物品与互动，屏幕无法替代。视频可作偶尔陪看，不能当“开发工具”。', age:'0-1', cat:'屏幕早教', tags:['屏幕','早教']},
+  {q:'2岁每天看动画要限制吗？', a:'AAP 建议 2-5 岁每天不超过 1 小时、内容高质量；陪看讲解而非放养；用餐与睡前 1 小时无屏幕。', age:'2-3', cat:'屏幕早教', tags:['屏幕','限制']},
+  {q:'在家怎么布置蒙氏环境？', a:'低矮开放架、真实小工具（小扫把、小杯）、有限而精选的玩具、孩子能自己取放。环境本身即老师。', age:'通用', cat:'蒙氏游戏', tags:['蒙氏','环境']},
+  {q:'蒙氏说的“工作”和玩耍有区别吗？', a:'蒙氏把有目的、专注的活动称为“工作”，重真实体验与专注；并不否定游戏，二者互补，都促进发展。', age:'通用', cat:'蒙氏游戏', tags:['蒙氏','工作']},
+  {q:'怎么教孩子防性侵、自我保护？', a:'教身体隐私（泳衣覆盖处不许碰）、建立“安全圈”、不舒服就说“不”并告诉信任的大人。用赋能语气，不恐吓。', age:'通用', cat:'安全保护', tags:['安全','自我保护']},
+  {q:'什么是孩子真正的快乐成长？', a:'安全依恋 + 自主探索 + 真实联结，而非一堆课程和奖品。关系先于成绩，被爱先于被要求。', age:'通用', cat:'快乐成长', tags:['快乐成长','理念']},
+  {q:'这么小怎么让他快乐？', a:'0 岁宝宝的快乐就是：及时回应、被看见被逗笑、在安全环境里自由探索。少刺激、多联结。', age:'0-1', cat:'快乐成长', tags:['快乐','互动']},
+  {q:'科学育儿最核心的一条是什么？', a:'先连接再纠正。孩子感觉被理解，大脑才进入可接收状态；连接先于教导。', age:'通用', cat:'总体理念', tags:['理念','连接']},
+  {q:'隔代教养观念冲突怎么处理？', a:'夫妻先私下统一底线，对长辈用“我们试了有效”分享而非指责，求同存异，不在孩子面前拆台。', age:'通用', cat:'总体理念', tags:['隔代','协作']},
+  {q:'孩子说话晚要不要紧张？', a:'先看是否在沟通（手势、眼神、回应）。若 18 月无单字、2 岁无词组、或不懂指令，咨询儿保；平时多对话少屏幕。', age:'3-4', cat:'语言沟通', tags:['说话晚','语言']},
+  {q:'孩子被排挤、没朋友？', a:'教具体交友技能（邀请一起玩、分享想法），创造小范围同伴机会；关注是否被霸凌，而非简单归因“胆小”。', age:'5-6', cat:'社交同伴', tags:['交友','同伴']},
+  {q:'挑食、只吃白米饭怎么办？', a:'不追喂不哄骗，固定就餐规则；新食物反复接触 10+ 次才接受；让孩子参与备餐、用趣味摆盘。饿一顿不体罚。', age:'1-2', cat:'喂养健康', tags:['挑食','喂养']},
+  {q:'要不要分床 / 分房睡？什么时候？', a:'无固定年龄，看家庭与孩子的 readiness。可先分床不分房，用过渡物（小灯、玩偶）循序渐进，不强迫。', age:'通用', cat:'依恋睡眠', tags:['分床','睡眠']},
+];
+
+let qaCat = '全部';
+function renderQA(){
+  const cats=['全部', ...Array.from(new Set(QALIB.map(q=>q.cat)))];
+  const chips=document.getElementById('qaChips'); chips.innerHTML='';
+  cats.forEach(c=>{const b=document.createElement('button'); b.className='chip'+(c===qaCat?' on':''); b.textContent=c;
+    b.onclick=()=>{qaCat=c; renderQA();}; chips.appendChild(b);});
+  const kw=document.getElementById('qaSearch').value.trim().toLowerCase();
+  const list=document.getElementById('qaList'); list.innerHTML='';
+  const items=QALIB.filter(q=>{
+    const okCat = qaCat==='全部'||q.cat===qaCat;
+    const okKw = !kw || (q.q+q.a+(q.tags||[]).join('')).toLowerCase().includes(kw);
+    return okCat&&okKw;
+  });
+  if(!items.length){list.innerHTML='<div class="empty">没有找到相关内容，换个关键词试试～</div>'; return;}
+  items.forEach(q=>{
+    const el=document.createElement('div'); el.className='qa';
+    el.innerHTML=`<div class="q"><span class="ag">${q.age}</span><span>${q.q}</span></div><div class="a"><span class="cat">#${q.cat} ${q.tags?'· '+q.tags.join(' '):''}</span><p style="margin:4px 0 0">${q.a}</p></div>`;
+    el.querySelector('.q').onclick=()=>el.classList.toggle('open');
+    list.appendChild(el);
+  });
+}
+document.getElementById('qaSearch').oninput=()=>renderQA();
+
+/* ================= 学堂：6-12 岁儿童学习内容 ================= */
+const READERS = [
+  {id:'R1',grade:'1',level:'★',theme:'自然·植物',title:'小种子去旅行',
+   text:'秋风轻轻吹，一粒小种子离开了妈妈。它乘着风，飞过田野，飞过小河，落在一片松软的泥土里。春天到了，小种子喝饱雨水，晒着太阳，慢慢长出绿绿的嫩芽。"你好，小芽！"旁边的花儿对它笑。小种子想：原来旅行，是为了在这里安一个新家。',
+   qs:[
+    {q:'小种子是怎么去旅行的？',opts:['乘着风飞走','自己走路去','被小鸟带走','坐汽车'],ans:0,fb:'小种子乘风飞走，这是植物传播种子的方式。'},
+    {q:'小种子最后在哪里发芽？',opts:['松软的泥土里','石头上','屋顶上','小河里'],ans:0,fb:'种子落在泥土里，喝雨水晒太阳才发芽。'},
+    {q:'这个故事告诉我们什么？',opts:['种子旅行是为了找新家生长','种子不喜欢妈妈','风很坏','花儿会说话'],ans:0,fb:'种子传播，是为了在新的地方长大。'}
+   ]},
+  {id:'R2',grade:'1',level:'★',theme:'社会·合作',title:'会排队的小蚂蚁',
+   text:'草地上有好多面包屑。一只小蚂蚁发现了，可它搬不动。它跑回洞里，用触角碰了碰朋友。不一会儿，一长队蚂蚁排着队走来，你搬一点、我搬一点，把面包屑运回了家。没有一只蚂蚁插队，也没有一只偷懒。蚁后笑了："团结，力气就大！"',
+   qs:[
+    {q:'小蚂蚁搬不动面包屑，它怎么做？',opts:['回去叫朋友一起搬','自己硬扛','放弃了','踩碎它'],ans:0,fb:'它请同伴帮忙，这就是合作。'},
+    {q:'蚂蚁们是怎么运面包屑的？',opts:['排着队轮流搬','抢着搬','一只搬完','不搬了'],ans:0,fb:'排队轮流，不插队不偷懒。'},
+    {q:'故事想告诉我们什么？',opts:['团结合作力量大','蚂蚁很懒','排队没用','面包最好吃'],ans:0,fb:'团结起来才能完成难的事。'}
+   ]},
+  {id:'R3',grade:'2',level:'★★',theme:'天文·科普',title:'月亮为什么变胖变瘦',
+   text:'月亮不会发光，它像一面大镜子，把太阳的光反射给我们看。月亮绕着地球转，我们看到的亮面时多时少。月初，月亮是弯弯的月牙；月中，它变成圆圆的满月；月底，又瘦回月牙。这一胖一瘦，大约每 29 天循环一次，叫做"月相"。所以月亮不是真的变胖，是光照到的地方在变。',
+   qs:[
+    {q:'月亮本身会发光吗？',opts:['不会，是反射太阳光','会自己发光','有时发光','晚上才发光'],ans:0,fb:'月亮不发光，靠反射太阳光。'},
+    {q:'月亮"变胖变瘦"其实是？',opts:['被太阳照到的面在变','真的大小在变','被云遮住','地球在长大'],ans:0,fb:'是月相变化，亮面多少在变。'},
+    {q:'一次月相循环大约几天？',opts:['约29天','1天','7天','365天'],ans:0,fb:'月相约29天循环一次。'}
+   ]},
+  {id:'R4',grade:'2',level:'★★',theme:'动物·科普',title:'小壁虎借尾巴',
+   text:'小壁虎在草丛里玩，一条蛇咬住了它的尾巴。小壁虎用力一挣，尾巴断了他赶紧逃。后来它去借尾巴：小鱼说"尾巴帮我游泳，不能借"；老牛说"尾巴赶苍蝇，不能借"；燕子说"尾巴掌方向，不能借"。过了些天，小壁虎发现自己长出了新尾巴！原来壁虎的尾巴断了能再生，不用借别人的。',
+   qs:[
+    {q:'小壁虎的尾巴为什么断了？',opts:['被蛇咬住挣脱的','自己剪的','老牛咬的','睡觉压断'],ans:0,fb:'为逃生挣断尾巴，是保护自己的本领。'},
+    {q:'谁的尾巴不能借？',opts:['大家的都不能借','都能借','只有小鱼不能','只有燕子不能'],ans:0,fb:'每人的尾巴都有自己的用处。'},
+    {q:'小壁虎后来怎样了？',opts:['长出了新尾巴','一直没尾巴','借到了尾巴','尾巴粘回去了'],ans:0,fb:'壁虎尾巴能再生，这是它的特殊本领。'}
+   ]},
+  {id:'R5',grade:'3',level:'★★',theme:'科学态度',title:'爱提问的小达尔文',
+   text:'小时候的达尔文，总爱问"为什么"。看见虫子，他问"它吃什么"；看见石头，他问"从哪来"。大人有时答不上，他就自己记下来，去观察、去查。后来，他坐着船周游世界，把一个个"为什么"变成了发现。他说："好奇心，是我最好的老师。"其实每个爱提问的孩子，心里都住着一个小小科学家。',
+   qs:[
+    {q:'达尔文小时候最爱做什么？',opts:['问为什么','睡觉','玩游戏','看电视'],ans:0,fb:'他爱提问，好奇心强。'},
+    {q:'大人答不上时，他怎么做？',opts:['自己观察查资料','不学了','生气','忘了'],ans:0,fb:'他主动观察、查找答案。'},
+    {q:'故事告诉我们什么？',opts:['好奇心是学习的老师','提问很丢人','科学家天生聪明','不用读书'],ans:0,fb:'保持好奇、主动探究很重要。'}
+   ]},
+  {id:'R6',grade:'3',level:'★★',theme:'安全·成长',title:'第一次一个人回家',
+   text:'放学铃响了，今天妈妈让小宇自己走回家。小宇记住了妈妈的嘱咐：走人多的大路，过马路看红绿灯，不和陌生人走。路上一位阿姨说"我带你抄近路"，小宇摇摇头："谢谢，我自己走。"到家时，妈妈张开双臂："你长大了！"小宇发现，守规矩，就能勇敢又安全。',
+   qs:[
+    {q:'小宇走回家走的是什么路？',opts:['人多的大路','偏僻小巷','陌生小路','跟陌生人走'],ans:0,fb:'走大路更安全。'},
+    {q:'陌生人说带近路，小宇怎么做？',opts:['拒绝，自己走','跟她走','收下礼物','上车'],ans:0,fb:'不跟陌生人走，保护自己。'},
+    {q:'这个故事讲什么？',opts:['守规矩才能安全独立','抄近路更好','陌生人都是好人','不用听妈妈话'],ans:0,fb:'遵守安全规则，慢慢独立。'}
+   ]},
+  {id:'R7',grade:'4',level:'★★★',theme:'历史·文化',title:'长城脚下的孩子',
+   text:'在北方群山之上，躺着一条巨龙——那是万里长城。很久以前，人们把一块块大石头搬上高山，垒成城墙，用来抵御外敌。小明跟着爷爷登上长城，风吹得脸凉凉的。"这么长的墙，古人怎么建起来的？"爷爷说："靠的是千千万万双手，和不服输的劲。"小明摸着城砖想：原来我们脚下，踩着祖先的智慧与汗水。',
+   qs:[
+    {q:'长城是用什么建的？',opts:['大石头垒成','木头搭的','用雪堆的','砖头印刷'],ans:0,fb:'长城由石头砖块垒砌而成。'},
+    {q:'古人建长城为了什么？',opts:['抵御外敌','好看','种地','拦羊'],ans:0,fb:'长城是防御工程。'},
+    {q:'爷爷的话说明什么？',opts:['长城凝聚祖先的智慧与汗水','长城很容易建','古人很闲','长城是天然的'],ans:0,fb:'伟大工程来自无数人的努力。'}
+   ]},
+  {id:'R8',grade:'4',level:'★★★',theme:'卫生·科普',title:'看不见的细菌王国',
+   text:'我们的手上看不见的地方，住着一支"细菌小军队"。它们太小，要用显微镜才看得见。有的细菌帮我们消化，有的却会让人生病。小明饭前不洗手，把坏细菌吃进肚子，晚上就肚子疼。医生叔叔说："用肥皂把手搓 20 秒，就能赶走大部分坏细菌。"从此，小明成了"洗手小卫士"。',
+   qs:[
+    {q:'细菌有多小？',opts:['要用显微镜才看得见','肉眼看得清','和苹果一样大','比房子大'],ans:0,fb:'细菌微小，需显微镜观察。'},
+    {q:'小明肚子疼是因为？',opts:['饭前不洗手吃进坏细菌','吃了苹果','喝水','睡觉'],ans:0,fb:'不洗手会把病菌吃进肚。'},
+    {q:'怎样赶走坏细菌？',opts:['肥皂洗手搓20秒','不洗手','只冲水','擦衣服'],ans:0,fb:'认真洗手是最简单的防护。'}
+   ]},
+  {id:'R9',grade:'5',level:'★★★',theme:'环保',title:'地球生病了',
+   text:'地球是我们共同的家。可最近，它有点发烧：工厂冒着灰烟，河水变了颜色，塑料袋飘在海里，北极的冰一点点变小。小雅和同学发起"减塑行动"：自带水杯、不用一次性吸管、把废纸送进回收箱。她说："地球病了，我们得当它的医生。"一人一小步，地球就轻松一点。',
+   qs:[
+    {q:'文中地球"生病"指什么？',opts:['污染和气候变暖','地球感冒','地球老了','发生地震'],ans:0,fb:'指环境污染与气候问题。'},
+    {q:'小雅他们做了什么？',opts:['减塑和回收','多扔垃圾','砍树','烧塑料'],ans:0,fb:'减少塑料、垃圾分类回收。'},
+    {q:'这个故事想告诉我们？',opts:['每个人都能保护地球','环保没用','地球自己会好','不用管'],ans:0,fb:'从小事做起，人人可护环境。'}
+   ]},
+  {id:'R10',grade:'5',level:'★★★',theme:'想象·表达',title:'一封寄给未来的信',
+   text:'语文课上，老师让大家给十年后的自己写一封信。小航写："未来的我，你还在画画吗？有没有当上宇航员？别忘了小时候说要保护好眼睛、多运动。如果你遇到了难事，请记得——小时候的你，相信你能行。"写完，他把信折成纸船，放进时光盒。原来写作，是把心里的话，寄给明天。',
+   qs:[
+    {q:'小航给谁写信？',opts:['十年后的自己','老师','同学','妈妈'],ans:0,fb:'写给未来的自己。'},
+    {q:'信里他提醒未来自己什么？',opts:['保护眼睛多运动','只玩游戏','不吃菜','忘掉梦想'],ans:0,fb:'提醒健康与坚持梦想。'},
+    {q:'这个故事说明写作可以？',opts:['把心里话寄给明天','只能写作业','没用处','用来考试'],ans:0,fb:'写作是表达与对话的好方式。'}
+   ]},
+  {id:'R11',grade:'6',level:'★★★',theme:'品格·坚持',title:'少年与灯塔',
+   text:'海边有座老灯塔，守塔人老周告诉阿岸："灯塔不怕黑，是因为它自己会发光。"那年冬天，阿岸参加长跑比赛，跑到一半摔了一跤，膝盖流血。他想起了灯塔，咬咬牙爬起来继续跑。没拿名次，可他笑得骄傲："我没放弃。"老周拍拍他："照亮自己的，从来不是奖牌，是那股不认输的劲。"',
+   qs:[
+    {q:'老周说灯塔不怕黑因为？',opts:['它自己会发光','有人照它','天没黑','有电'],ans:0,fb:'比喻人要靠内在力量。'},
+    {q:'阿岸摔倒后怎么做？',opts:['爬起来继续跑','退赛','哭了不走','怪别人'],ans:0,fb:'他坚持不放弃。'},
+    {q:'故事告诉我们？',opts:['真正的光是不认输的坚持','奖牌最重要','输了就完了','别参加比赛'],ans:0,fb:'坚持比名次更可贵。'}
+   ]},
+  {id:'R12',grade:'6',level:'★★★',theme:'科技·编程',title:'代码里的魔法',
+   text:'小诺第一次上编程课，老师说："电脑很笨，但很听话。你下的每一条指令，它都照做。"小诺写了"如果按下空格，小猫就跳"，一运行，屏幕上的小猫真的跳起来！原来编程就是用"步骤"和"如果…就…"教电脑做事。她想：有一天，我要写出帮同学检查错别字的程序。代码，是写给未来的魔法语言。',
+   qs:[
+    {q:'电脑的特点是？',opts:['很听话但笨，按指令做','会自己想','不爱听话','什么都会'],ans:0,fb:'电脑严格按指令执行。'},
+    {q:'小诺让小猫怎么跳？',opts:['按下空格就跳','喊一声就跳','随便跳','不跳'],ans:0,fb:'用"如果…就…"条件指令。'},
+    {q:'编程像什么？',opts:['用步骤教电脑做事的魔法','玩游戏','看电视','写字'],ans:0,fb:'编程是指令与逻辑的组合。'}
+   ]},
+];
+
+const EXERCISES = [
+  {id:'ex-yw',t:'语文练一练',sub:'字词句·阅读',items:[
+    {q:'下面哪个词和"高兴"意思相反？',opts:['难过','开心','快乐','欢喜'],ans:0,fb:'高兴的反义是难过。'},
+    {q:'"红的像火，粉的像霞"用了什么写法？',opts:['比喻','反问','排比','夸张'],ans:0,fb:'把花比作火、霞，是比喻。'},
+    {q:'句子末尾表疑问用哪个标点？',opts:['？','。','，','！'],ans:0,fb:'问号表疑问。'},
+    {q:'"小明( )地完成了作业"填哪个词合适？',opts:['认真','飞快','很','大'],ans:0,fb:'"认真"是副词，修饰完成。'},
+    {q:'"举头望明月"下一句是？',opts:['低头思故乡','低头思亲人','抬头看星星','低头吃饭'],ans:0,fb:'李白《静夜思》。'},
+    {q:'下面哪句是完整的话？',opts:['春天来了，花儿开了。','因为下雨。','在公园里。','红色的。'],ans:0,fb:'主谓齐全才是完整句。'}
+  ]},
+  {id:'ex-sx',t:'数学练一练',sub:'计算·图形·应用',items:[
+    {q:'36 + 27 = ?',opts:['63','53','59','73'],ans:0,fb:'36+27=63。'},
+    {q:'1 小时有多少分钟？',opts:['60','100','30','24'],ans:0,fb:'1小时=60分。'},
+    {q:'下面哪个图形四边相等、四角都是直角？',opts:['正方形','三角形','圆','扇形'],ans:0,fb:'正方形四边等长、四角直角。'},
+    {q:'8 × 7 = ?',opts:['56','54','63','48'],ans:0,fb:'七八五十六。'},
+    {q:'15 颗糖分给 3 人一样多，每人几颗？',opts:['5','3','15','6'],ans:0,fb:'15÷3=5。'},
+    {q:'按规律填：2,4,6,8,( )',opts:['10','9','12','11'],ans:0,fb:'每次加 2。'}
+  ]},
+  {id:'ex-yy',t:'英语练一练',sub:'词汇·日常',items:[
+    {q:'"苹果"的英文是？',opts:['apple','banana','orange','pear'],ans:0,fb:'apple=苹果。'},
+    {q:'问候"你好"怎么说？',opts:['Hello','Sorry','Bye','Thanks'],ans:0,fb:'Hello 是你好。'},
+    {q:'颜色"红色"是？',opts:['red','blue','green','yellow'],ans:0,fb:'red=红。'},
+    {q:'"cat"是什么意思？',opts:['猫','狗','鸟','鱼'],ans:0,fb:'cat=猫。'},
+    {q:'"Thank you"意思是？',opts:['谢谢','对不起','再见','你好'],ans:0,fb:'Thank you=谢谢。'},
+    {q:'数字"3"的英文是？',opts:['three','tree','free','there'],ans:0,fb:'three=3。'}
+  ]},
+  {id:'ex-zh',t:'综合与科学',sub:'自然·安全·常识',items:[
+    {q:'植物靠什么制造养分？',opts:['阳光(光合作用)','吃虫子','只喝水','睡觉'],ans:0,fb:'植物光合作用制造养分。'},
+    {q:'我们的心脏在身体哪边？',opts:['左边','右边','中间','头上'],ans:0,fb:'心脏偏左。'},
+    {q:'下面哪种动物是哺乳动物？',opts:['鲸鱼','鲨鱼','金鱼','乌龟'],ans:0,fb:'鲸鱼是哺乳动物。'},
+    {q:'彩虹通常有几种颜色？',opts:['七种','三种','两种','一种'],ans:0,fb:'红橙黄绿蓝靛紫七色。'},
+    {q:'发生火灾时应该？',opts:['湿毛巾捂口鼻弯腰逃生','乘电梯快走','躲床底','泼油灭火'],ans:0,fb:'湿巾捂口鼻、弯腰逃生。'},
+    {q:'地球绕着什么转？',opts:['太阳','月亮','火星','自己'],ans:0,fb:'地球绕太阳公转。'}
+  ]},
+];
+
+const SCIENCE = [
+  {emoji:'🚀',t:'太空',s:'宇宙与星星',summary:'太空是地球大气层以外的广阔世界。',
+   facts:['太阳是离我们最近的恒星，给我们光和热','地球是太阳系八大行星之一，有生命','月亮是地球唯一的天然卫星'],kidQ:'为什么星星会眨眼睛？（大气流动让星光忽明忽暗）'},
+  {emoji:'🌊',t:'海洋',s:'大海里的秘密',summary:'海洋占地球表面约七成，藏着无数生命。',
+   facts:['蓝鲸是地球上最大的动物','珊瑚不是石头，是小小动物的家','海水又咸又凉，深处几乎没有光'],kidQ:'鱼在海里怎么呼吸？（用鳃吸水中的氧气）'},
+  {emoji:'🦕',t:'恐龙',s:'远古巨兽',summary:'恐龙生活在距今约 2.3 亿到 6600 万年前。',
+   facts:['霸王龙是凶猛的肉食恐龙','有些恐龙比两层楼还高','小行星撞击可能让恐龙灭绝'],kidQ:'恐龙现在还有吗？（鸟类被认为是恐龙的后代）'},
+  {emoji:'💓',t:'人体',s:'身体的奥秘',summary:'我们的身体像个精密的小工厂。',
+   facts:['大脑像指挥官，控制思考和动作','骨骼支撑身体、保护内脏','乳牙掉了还会长出恒牙'],kidQ:'为什么要睡觉？（睡眠帮大脑整理记忆、长身体）'},
+  {emoji:'🌈',t:'天气',s:'风云雨雪',summary:'天气是大气送给我们的每天变化。',
+   facts:['云是无数小水滴聚成的','打雷时先见光后听声（光比声快）','彩虹是阳光穿过雨滴折射出的七色'],kidQ:'雪是怎么来的？（水汽遇冷结成冰晶飘落）'},
+  {emoji:'🌱',t:'植物',s:'绿色朋友',summary:'植物是地球的"绿肺"。',
+   facts:['叶子靠阳光制造养分（光合作用）','树的年龄可看年轮，一圈一年','根的本领是喝水和站稳'],kidQ:'含羞草为什么一碰就合拢？（叶子会"害羞"地闭合保护自己）'},
+  {emoji:'🐝',t:'昆虫',s:'小小生物',summary:'昆虫是地球上数量最多的动物类群。',
+   facts:['蜜蜂采蜜时帮花朵传粉','蚂蚁力气大，能搬起比自己重的东西','蝴蝶小时候是毛毛虫'],kidQ:'蜜蜂蜇人后为什么会死？（刺有倒钩，拔出会伤到它自己）'},
+  {emoji:'🌍',t:'地球环保',s:'爱护我们的家',summary:'地球只有一个，需要我们一起守护。',
+   facts:['垃圾分类能让资源再利用','少开空调、多步行能减碳','节约水电就是保护自然'],kidQ:'为什么要关灯节约电？（发电常烧煤，会污染空气）'},
+];
+
+const RIDDLES = [
+  {q:'远看山有色，近听水无声。春去花还在，人来鸟不惊。（打一物）',a:'画'},
+  {q:'一个老头，不跑不走；请他睡觉，他就摇头。（打一物）',a:'不倒翁'},
+  {q:'有头没有颈，身上冷冰冰，有翅不能飞，无脚也能行。（打一动物）',a:'鱼'},
+  {q:'白嫩小宝宝，洗澡吹泡泡，洗洗身体小，再洗不见了。（打一物）',a:'肥皂'},
+  {q:'身穿绿衣裳，肚里水汪汪，生的儿子多，个个黑脸膛。（打一水果）',a:'西瓜'},
+  {q:'麻屋子，红帐子，里面住个白胖子。（打一食物）',a:'花生'},
+  {q:'千条线，万条线，掉到水里看不见。（打一自然现象）',a:'雨'},
+  {q:'弯弯藤儿架上爬，串串珍珠上边挂。（打一水果）',a:'葡萄'},
+];
+
+const QUIZPOOL = [
+  {q:'太阳系中离地球最近的恒星是？',opts:['太阳','月亮','火星','北极星'],ans:0},
+  {q:'蓝鲸生活在哪里？',opts:['海洋','沙漠','天空','森林'],ans:0},
+  {q:'植物制造养分主要靠什么？',opts:['阳光(光合作用)','吃虫子','睡觉','只喝水'],ans:0},
+  {q:'我们的心脏偏向身体哪边？',opts:['左边','右边','中间','后边'],ans:0},
+  {q:'彩虹通常有几种颜色？',opts:['七种','三种','一种','十种'],ans:0},
+  {q:'蜜蜂采蜜时顺便会做什么？',opts:['帮花朵传粉','吃掉花朵','睡觉','筑巢'],ans:0},
+  {q:'地球绕着什么转？',opts:['太阳','月亮','火星','自己'],ans:0},
+  {q:'下面哪个是哺乳动物？',opts:['鲸鱼','鲨鱼','金鱼','企鹅'],ans:0},
+  {q:'打雷时为什么先看到光？',opts:['光速比声速快','眼睛快','云更近','声音慢'],ans:0},
+  {q:'树的年龄可以看什么？',opts:['年轮','叶子','根','花'],ans:0},
+  {q:'节约用电为什么环保？',opts:['发电常烧煤会污染空气','电不要钱','灯会发热','电池有毒'],ans:0},
+  {q:'恐龙灭绝可能与什么有关？',opts:['小行星撞击','被人类赶走','火山全灭','下雪'],ans:0},
+];
+
+const ASSESS = {
+  '1':[
+    {q:'下面哪个是交通工具？',opts:['汽车','苹果','书','椅子'],ans:0},
+    {q:'3 + 2 = ?',opts:['5','4','6','3'],ans:0},
+    {q:'太阳从哪边升起？',opts:['东','西','南','北'],ans:0},
+    {q:'下面哪种动物会飞？',opts:['小鸟','鱼','狗','桌子'],ans:0},
+    {q:'下面哪个是水果？',opts:['香蕉','萝卜','土豆','米饭'],ans:0}
+  ],
+  '2':[
+    {q:'12 - 5 = ?',opts:['7','6','8','5'],ans:0},
+    {q:'下面哪个季节会下雪？',opts:['冬天','夏天','春天','秋天'],ans:0},
+    {q:'小猫怎么叫？',opts:['喵喵','汪汪','咩咩','呱呱'],ans:0},
+    {q:'一周有几天？',opts:['7','5','10','30'],ans:0},
+    {q:'下面哪种是蔬菜？',opts:['青菜','苹果','香蕉','西瓜'],ans:0}
+  ],
+  '3':[
+    {q:'45 + 38 = ?',opts:['83','73','93','81'],ans:0},
+    {q:'下面哪个是比喻句？',opts:['弯弯的月亮像小船','今天天气好','他跑了','花开了'],ans:0},
+    {q:'地球绕着什么转？',opts:['太阳','月亮','火星','自己'],ans:0},
+    {q:'6 × 9 = ?',opts:['54','56','45','63'],ans:0},
+    {q:'下面哪种动物是昆虫？',opts:['蚂蚁','蜘蛛','鱼','青蛙'],ans:0}
+  ],
+  '4':[
+    {q:'长方形长 6 宽 4，面积是？',opts:['24','20','10','40'],ans:0},
+    {q:'"欲穷千里目"下一句是？',opts:['更上一层楼','低头思故乡','处处闻啼鸟','黄河入海流'],ans:0},
+    {q:'人体最大的器官是？',opts:['皮肤','心脏','肝脏','大脑'],ans:0},
+    {q:'下面哪个是可再生能源？',opts:['太阳能','煤炭','石油','天然气'],ans:0},
+    {q:'0.5 等于几分之几？',opts:['二分之一','三分之一','四分之一','五分之一'],ans:0}
+  ],
+  '5':[
+    {q:'3/4 + 1/4 = ?',opts:['1','7/8','1/2','3/8'],ans:0},
+    {q:'下面哪个是中国四大发明？',opts:['造纸术','蒸汽机','电灯','汽车'],ans:0},
+    {q:'"落霞与孤鹜齐飞"下一句是？',opts:['秋水共长天一色','春风又绿江南岸','不尽长江滚滚来','一行白鹭上青天'],ans:0},
+    {q:'声音不能在什么中传播？',opts:['真空','空气','水','固体'],ans:0},
+    {q:'下面哪个是质数？',opts:['7','9','15','21'],ans:0}
+  ],
+  '6':[
+    {q:'圆面积 πr²，半径 2 时面积约？',opts:['12.56','6.28','4','25.12'],ans:0},
+    {q:'"学而不思则罔"下一句是？',opts:['思而不学则殆','不亦说乎','可以为师矣','温故知新'],ans:0},
+    {q:'水在标准大气压下沸点约？',opts:['100℃','0℃','50℃','212℃'],ans:0},
+    {q:'生态系统中"生产者"通常是？',opts:['绿色植物','狮子','细菌','人'],ans:0},
+    {q:'"锲而不舍，金石可镂"告诉我们要？',opts:['坚持','放弃','偷懒','急躁'],ans:0}
+  ]
+};
+
+let cl_read = LS.get('cl_read', []);
+let cl_ex = LS.get('cl_ex', []);
+let cl_best = LS.get('cl_best', 0);
+let classView = 'read';
+
+function renderClassHome(){
+  document.getElementById('clRead').textContent = cl_read.length;
+  document.getElementById('clEx').textContent = cl_ex.length;
+  document.getElementById('clBest').textContent = cl_best;
+}
+function renderClassSub(){
+  const subs=[['read','📖 阅读'],['ex','✏️ 练习'],['sci','🔬 科普'],['game','🎮 游戏'],['assess','📝 评估']];
+  const box=document.getElementById('classSub'); box.innerHTML='';
+  subs.forEach(([k,lbl])=>{const b=document.createElement('button'); b.className=(k===classView?'on':''); b.textContent=lbl;
+    b.onclick=()=>{classView=k; renderClassSub(); renderClassContent();}; box.appendChild(b);});
+}
+function renderClassContent(){
+  const c=document.getElementById('classContent');
+  if(classView==='read') return renderReaders(c);
+  if(classView==='ex') return renderExercises(c);
+  if(classView==='sci') return renderScience(c);
+  if(classView==='game') return renderGames(c);
+  if(classView==='assess') return renderAssessment(c);
+}
+
+function renderReaders(c){
+  c.innerHTML = `<p style="font-size:13px;color:var(--muted);margin:0 0 12px">分级阅读材料：按 1-6 年级循序渐进，读完做 3 道理解小问。点开故事即可阅读与答题。</p>`+
+    READERS.map(r=>{const done=cl_read.includes(r.id);
+      return `<div class="citem ${done?'done':''}" data-id="${r.id}"><div class="ct">${r.title}</div><div class="cm">${r.grade}年级 · ${r.theme}</div><div class="meta"><span class="tag2">${r.level}</span><span class="tag2">${r.qs.length} 道理解问</span></div><div class="go">打开 ›</div></div>`;
+    }).join('');
+  c.querySelectorAll('.citem').forEach(el=>el.onclick=()=>openReader(READERS.find(r=>r.id===el.dataset.id)));
+}
+function openReader(r){
+  const sheet=document.getElementById('sheet');
+  const isRead=cl_read.includes(r.id);
+  sheet.innerHTML=`<span class="pill">📘 阅读 · ${r.grade}年级 · ${r.level}</span><h2>${r.title}</h2>
+    <div class="reader-text">${r.text}</div>
+    ${r.qs.map((q,qi)=>`<div class="qrow" data-qi="${qi}"><div class="qq">${qi+1}. ${q.q}</div>${q.opts.map((o,oi)=>`<button class="opt" data-qi="${qi}" data-oi="${oi}">${o}</button>`).join('')}</div>`).join('')}
+    <button class="btn ${isRead?'ghost':''} doneBtn" id="rdBtn">${isRead?'↺ 标记为未读':'✓ 读完啦'}</button>`;
+  sheet.querySelectorAll('.opt').forEach(b=>{
+    b.onclick=()=>{
+      const qi=+b.dataset.qi, oi=+b.dataset.oi, q=r.qs[qi];
+      const row=b.closest('.qrow'); if(row.dataset.done) return;
+      row.dataset.done='1';
+      row.querySelectorAll('.opt').forEach(o=>{o.disabled=true; if(+o.dataset.oi===q.ans) o.classList.add('correct');});
+      if(oi===q.ans) b.classList.add('correct'); else b.classList.add('wrong');
+      const fb=document.createElement('span'); fb.className='fb';
+      fb.textContent=(oi===q.ans?'✅ '+q.fb:'❌ 正确答案：'+q.opts[q.ans]+'。'+q.fb);
+      b.appendChild(fb);
+    };
+  });
+  document.getElementById('rdBtn').onclick=()=>{
+    if(cl_read.includes(r.id)) cl_read=cl_read.filter(x=>x!==r.id); else cl_read.push(r.id);
+    LS.set('cl_read',cl_read);
+    document.getElementById('mask').classList.remove('show');
+    renderReaders(document.getElementById('classContent')); renderClassHome();
+    toast(cl_read.includes(r.id)?'已记录读完 🌟':'已取消');
+  };
+  document.getElementById('mask').classList.add('show');
+}
+
+function renderExercises(c){
+  c.innerHTML='<p style="font-size:13px;color:var(--muted);margin:0 0 12px">互动练习：语文 / 数学 / 英语 / 综合，点开即做，答完看解析。</p>'+
+    EXERCISES.map(s=>{const done=cl_ex.includes(s.id);
+      return `<div class="citem ${done?'done':''}" data-id="${s.id}"><div class="ct">${s.t}</div><div class="cm">${s.sub}</div><div class="meta"><span class="tag2">${s.items.length} 题</span></div><div class="go">做题 ›</div></div>`;}).join('');
+  c.querySelectorAll('.citem').forEach(el=>el.onclick=()=>openExercise(EXERCISES.find(s=>s.id===el.dataset.id)));
+}
+function openExercise(s){
+  const sheet=document.getElementById('sheet');
+  const isDone=cl_ex.includes(s.id);
+  sheet.innerHTML=`<span class="pill">✏️ 练习 · ${s.sub}</span><h2>${s.t}</h2>
+    ${s.items.map((q,qi)=>`<div class="qrow" data-qi="${qi}"><div class="qq">${qi+1}. ${q.q}</div>${q.opts.map((o,oi)=>`<button class="opt" data-qi="${qi}" data-oi="${oi}">${o}</button>`).join('')}</div>`).join('')}
+    <button class="btn ${isDone?'ghost':''} doneBtn" id="exBtn">${isDone?'↺ 标记未掌握':'✓ 我掌握啦'}</button>`;
+  sheet.querySelectorAll('.opt').forEach(b=>{
+    b.onclick=()=>{
+      const qi=+b.dataset.qi, oi=+b.dataset.oi, q=s.items[qi];
+      const row=b.closest('.qrow'); if(row.dataset.done) return;
+      row.dataset.done='1';
+      row.querySelectorAll('.opt').forEach(o=>{o.disabled=true; if(+o.dataset.oi===q.ans) o.classList.add('correct');});
+      if(oi===q.ans) b.classList.add('correct'); else b.classList.add('wrong');
+      const fb=document.createElement('span'); fb.className='fb';
+      fb.textContent=(oi===q.ans?'✅ '+q.fb:'❌ 正确答案：'+q.opts[q.ans]+'。'+q.fb);
+      b.appendChild(fb);
+    };
+  });
+  document.getElementById('exBtn').onclick=()=>{
+    if(cl_ex.includes(s.id)) cl_ex=cl_ex.filter(x=>x!==s.id); else cl_ex.push(s.id);
+    LS.set('cl_ex',cl_ex);
+    document.getElementById('mask').classList.remove('show');
+    renderExercises(document.getElementById('classContent')); renderClassHome();
+    toast(cl_ex.includes(s.id)?'已记录掌握 💪':'已取消');
+  };
+  document.getElementById('mask').classList.add('show');
+}
+
+function renderScience(c){
+  c.innerHTML='<p style="font-size:13px;color:var(--muted);margin:0 0 12px">知识科普：点开卡片看趣味知识与"小朋友问"环节。</p>'+
+    SCIENCE.map((s,i)=>`<div class="sci" data-i="${i}"><div class="head"><div class="emoji">${s.emoji}</div><div class="mt"><div class="t">${s.t}</div><div class="s">${s.s}</div></div><div class="chev">▾</div></div><div class="body"><p>${s.summary}</p><ul>${s.facts.map(f=>`<li>${f}</li>`).join('')}</ul><p style="margin-top:8px;color:var(--teal)"><b>🙋 小朋友问：</b>${s.kidQ}</p></div></div>`).join('');
+  c.querySelectorAll('.sci').forEach(el=>el.querySelector('.head').onclick=()=>el.classList.toggle('open'));
+}
+
+function renderGames(c){
+  const g=[['mem','🃏','记忆翻牌','翻牌配对相同的图案'],['math','➕','口算挑战','60 秒看你能算对几道'],['riddle','🤔','猜谜语','动脑筋，点开看答案'],['quiz','🏆','知识大闯关','10 关科普问答比一比']];
+  c.innerHTML='<p style="font-size:13px;color:var(--muted);margin:0 0 12px">益智游戏：安全、有趣、练脑。点卡片开始，随时可返回。</p><div class="games">'+g.map(x=>`<div class="gamecard" data-g="${x[0]}"><div class="ge">${x[1]}</div><div class="gt">${x[2]}</div><div class="gd">${x[3]}</div></div>`).join('')+'</div>';
+  c.querySelectorAll('.gamecard').forEach(el=>el.onclick=()=>launchGame(el.dataset.g));
+}
+function launchGame(g){
+  const c=document.getElementById('classContent');
+  if(g==='mem') return gameMemory(c);
+  if(g==='math') return gameMath(c);
+  if(g==='riddle') return gameRiddle(c);
+  if(g==='quiz') return gameQuiz(c);
+}
+function gameMemory(c){
+  const icons=['🍎','🌟','🐱','🌈','⚽','🎈','🌸','🍉'];
+  let deck=icons.concat(icons).map(x=>({x})).sort(()=>Math.random()-.5);
+  let first=null, lock=false, matched=0, moves=0;
+  function status(){return '翻开两张相同的就配对成功。已配对 '+matched+'/8 · 步数 '+moves;}
+  function render(){
+    c.innerHTML='<button class="backbtn" id="gb">‹ 返回游戏</button><div class="gamearea"><h3>🃏 记忆翻牌</h3><p style="font-size:13px;color:var(--muted)" id="st">'+status()+'</p><div class="memboard" id="mb"></div></div>';
+    c.querySelector('#gb').onclick=()=>renderGames(c);
+    const mb=c.querySelector('#mb');
+    deck.forEach(d=>{
+      const cell=document.createElement('div'); cell.className='memcell up'; cell.textContent='?';
+      cell.onclick=()=>{
+        if(lock||cell.classList.contains('done')||cell.textContent!=='?') return;
+        cell.textContent=d.x;
+        if(!first){first={cell,d}; return;}
+        moves++;
+        if(first.d.x===d.x){
+          first.cell.classList.add('done'); cell.classList.add('done'); matched++; first=null;
+          c.querySelector('#st').textContent=status();
+          if(matched===8) toast('全部配对完成！🎉 步数 '+moves);
+        } else {
+          lock=true; const a=first.cell, b=cell, fd=first.d;
+          setTimeout(()=>{a.textContent='?'; b.textContent='?'; first=null; lock=false;},700);
+          first=null;
+        }
+      };
+      mb.appendChild(cell);
+    });
+  }
+  render();
+}
+function gameMath(c){
+  let score=0, left=60, timer=null;
+  const cur={q:'',ans:0,opts:[]};
+  function gen(){
+    const a=Math.floor(Math.random()*20)+1, b=Math.floor(Math.random()*20)+1;
+    if(Math.random()<.5){cur.q=a+'+'+b; cur.ans=a+b;}
+    else {const big=Math.max(a,b),sm=Math.min(a,b); cur.q=big+'-'+sm; cur.ans=big-sm;}
+    const opts=[cur.ans];
+    while(opts.length<4){const w=cur.ans+Math.floor(Math.random()*11)-5; if(w>=0&&!opts.includes(w)) opts.push(w);}
+    opts.sort(()=>Math.random()-.5); cur.opts=opts;
+  }
+  function render(){
+    c.innerHTML='<button class="backbtn" id="gb">‹ 返回游戏</button><div class="gamearea"><h3>➕ 口算挑战</h3><div class="timernum" id="tleft">'+left+'s</div><div style="text-align:center;font-size:34px;font-weight:800;margin:10px 0" id="q">'+cur.q+' = ?</div><div id="opts"></div><div style="text-align:center;color:var(--muted);font-size:13px">已答对 <b id="sc">'+score+'</b></div></div>';
+    c.querySelector('#gb').onclick=()=>{clearInterval(timer); renderGames(c);};
+    const od=c.querySelector('#opts');
+    cur.opts.forEach(o=>{const b=document.createElement('button'); b.className='opt'; b.textContent=o;
+      b.onclick=()=>{ if(o===cur.ans) score++; gen(); render(); }; od.appendChild(b);});
+  }
+  gen(); render();
+  timer=setInterval(()=>{left--; const t=c.querySelector('#tleft'); if(t) t.textContent=left+'s';
+    if(left<=0){clearInterval(timer);
+      c.innerHTML='<button class="backbtn" id="gb">‹ 返回游戏</button><div class="gamearea"><div class="score-box"><div class="big">'+score+'</div><div style="color:var(--muted)">60 秒答对题数</div><button class="btn" id="again">再来一次</button></div></div>';
+      c.querySelector('#gb').onclick=()=>renderGames(c); c.querySelector('#again').onclick=()=>gameMath(c);
+    }},1000);
+}
+function gameRiddle(c){
+  let i=Math.floor(Math.random()*RIDDLES.length);
+  function render(){
+    const r=RIDDLES[i];
+    c.innerHTML='<button class="backbtn" id="gb">‹ 返回游戏</button><div class="gamearea"><h3>🤔 猜谜语</h3><p style="font-size:16px;font-weight:600;line-height:1.9">'+r.q+'</p><div id="ans" style="display:none;background:var(--teal-soft);border-radius:10px;padding:10px 12px;margin:10px 0;color:var(--teal)">答案：'+r.a+'</div><button class="btn" id="show">看答案</button><button class="btn ghost" id="next">下一题 ›</button></div>';
+    c.querySelector('#gb').onclick=()=>renderGames(c);
+    c.querySelector('#show').onclick=()=>{c.querySelector('#ans').style.display='block';};
+    c.querySelector('#next').onclick=()=>{i=(i+1)%RIDDLES.length; render();};
+  }
+  render();
+}
+function gameQuiz(c){
+  const pool=QUIZPOOL.slice().sort(()=>Math.random()-.5).slice(0,10);
+  let idx=0, score=0;
+  function render(){
+    if(idx>=pool.length){
+      c.innerHTML='<button class="backbtn" id="gb">‹ 返回游戏</button><div class="gamearea"><div class="score-box"><div class="big">'+score+'/'+pool.length+'</div><div style="color:var(--muted)">知识大闯关得分</div><button class="btn" id="again">再来一次</button></div></div>';
+      c.querySelector('#gb').onclick=()=>renderGames(c); c.querySelector('#again').onclick=()=>gameQuiz(c); return;
+    }
+    const q=pool[idx];
+    c.innerHTML='<button class="backbtn" id="gb">‹ 返回游戏</button><div class="gamearea"><h3>🏆 知识大闯关</h3><div style="color:var(--muted);font-size:13px">第 '+(idx+1)+'/'+pool.length+' 题 · 得分 '+score+'</div><div class="qrow"><div class="qq">'+q.q+'</div>'+q.opts.map((o,oi)=>`<div class="quiz-opt" data-oi="${oi}">${o}</div>`).join('')+'</div></div>';
+    c.querySelector('#gb').onclick=()=>renderGames(c);
+    c.querySelectorAll('.quiz-opt').forEach(o=>o.onclick=()=>{
+      if(o.classList.contains('sel')) return;
+      o.classList.add('sel');
+      if(+o.dataset.oi===q.ans) score++;
+      else c.querySelectorAll('.quiz-opt')[q.ans].classList.add('sel');
+      setTimeout(()=>{idx++; render();},600);
+    });
+  }
+  render();
+}
+
+function renderAssessment(c){
+  const grades=['1','2','3','4','5','6'];
+  c.innerHTML='<p style="font-size:13px;color:var(--muted);margin:0 0 12px">配套评估：选年级开始测评，完成后看得分与解析。最佳成绩已记录。</p><div class="games" style="grid-template-columns:repeat(3,1fr)">'+grades.map(g=>`<div class="gamecard" data-g="${g}" style="padding:14px 8px"><div class="ge">📘</div><div class="gt">${g}年级</div><div class="gd">${ASSESS[g].length} 题</div></div>`).join('')+'</div>';
+  c.querySelectorAll('.gamecard').forEach(el=>el.onclick=()=>startAssess(c, el.dataset.g));
+}
+function startAssess(c, grade){
+  const qs=ASSESS[grade]; let idx=0, score=0;
+  function render(){
+    if(idx>=qs.length){
+      const best=Math.max(cl_best, score); cl_best=best; LS.set('cl_best',best); renderClassHome();
+      c.innerHTML='<button class="backbtn" id="gb">‹ 返回评估</button><div class="gamearea"><div class="score-box"><div class="big">'+score+'/'+qs.length+'</div><div style="color:var(--muted)">'+grade+'年级测评 · 最佳 '+best+'/'+qs.length+'</div><button class="btn" id="again">再做一次</button></div></div>';
+      c.querySelector('#gb').onclick=()=>renderAssessment(c); c.querySelector('#again').onclick=()=>startAssess(c,grade); return;
+    }
+    const q=qs[idx];
+    c.innerHTML='<button class="backbtn" id="gb">‹ 返回评估</button><div class="gamearea"><h3>📝 '+grade+'年级测评</h3><div style="color:var(--muted);font-size:13px">第 '+(idx+1)+'/'+qs.length+' 题 · 得分 '+score+'</div><div class="qrow"><div class="qq">'+q.q+'</div>'+q.opts.map((o,oi)=>`<div class="quiz-opt" data-oi="${oi}">${o}</div>`).join('')+'</div></div>';
+    c.querySelector('#gb').onclick=()=>renderAssessment(c);
+    c.querySelectorAll('.quiz-opt').forEach(o=>o.onclick=()=>{
+      if(o.classList.contains('sel')) return;
+      o.classList.add('sel');
+      if(+o.dataset.oi===q.ans) score++;
+      else c.querySelectorAll('.quiz-opt')[q.ans].classList.add('sel');
+      setTimeout(()=>{idx++; render();},700);
+    });
+  }
+  render();
+}
+
+/* ---------- init ---------- */
+renderModules(); renderProgress(); renderToday(); renderResources(); renderQA();
+renderClassHome(); renderClassSub(); renderClassContent();
+if(notifyOn && 'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(()=>schedulePush()).catch(()=>{});}
+
+/* PWA 安装提示 */
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;
+  toast('可将本页“添加到主屏幕”随时学习');});
+</script>
+</body>
+</html>
